@@ -122,6 +122,7 @@ calcPrimaryEnergyPrice <- function() {
   weights <- x
   weights[, , ] <- TES
   weights[c("CYP","EST","LUX","LVA","MLT","SVN","CYP"),,] <- weights["DEU",,] 
+  weights[,,"NGS"][c("BTN","IOT","LKA","MDV","NPL"),,] <- 1e-6
   
   list(x = x,
        weight = weights,

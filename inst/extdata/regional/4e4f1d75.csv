@@ -9,7 +9,7 @@ Andorra;AND;OER
 United Arab Emirates;ARE;MENA
 Argentina;ARG;LAM
 Armenia;ARM;CWA
-American Samoa;ASM;PAC
+American Samoa;ASM;CAZ
 Antarctica;ATA;LAM
 French Southern Territories;ATF;SSA
 Antigua and Barbuda;ATG;LAM
@@ -47,7 +47,7 @@ Cote d Ivoire;CIV;SSA
 Cameroon;CMR;SSA
 Congo, the Democratic Republic of the;COD;SSA
 Congo;COG;SSA
-Cook Islands;COK;PAC
+Cook Islands;COK;CAZ
 Colombia;COL;LAM
 Comoros;COM;SSA
 Cape Verde;CPV;SSA
@@ -72,11 +72,11 @@ Spain;ESP;EU
 Estonia;EST;EU
 Ethiopia;ETH;SSA
 Finland;FIN;EU
-Fiji;FJI;PAC
+Fiji;FJI;CAZ
 Falkland Islands (Malvinas);FLK;LAM
 France;FRA;EU
 Faroe Islands;FRO;EU
-Micronesia, Federated States of;FSM;PAC
+Micronesia, Federated States of;FSM;CAZ
 Gabon;GAB;SSA
 United Kingdom;GBR;EU
 Georgia;GEO;CWA
@@ -93,7 +93,7 @@ Grenada;GRD;LAM
 Greenland;GRL;EU
 Guatemala;GTM;LAM
 French Guiana;GUF;LAM
-Guam;GUM;PAC
+Guam;GUM;CAZ
 Guyana;GUY;LAM
 Hong Kong;HKG;OEA
 Heard Island and McDonald Islands;HMD;CAZ
@@ -119,7 +119,7 @@ Kazakhstan;KAZ;CWA
 Kenya;KEN;SSA
 Kyrgyzstan;KGZ;CWA
 Cambodia;KHM;OSEA
-Kiribati;KIR;PAC
+Kiribati;KIR;CAZ
 Saint Kitts and Nevis;KNA;LAM
 Korea, Republic of;KOR;OEA
 Kuwait;KWT;MENA
@@ -142,14 +142,14 @@ Moldova, Republic of;MDA;OER
 Madagascar;MDG;SSA
 Maldives;MDV;OSA
 Mexico;MEX;LAM
-Marshall Islands;MHL;PAC
+Marshall Islands;MHL;CAZ
 Macedonia, the former Yugoslav Republic of;MKD;OER
 Mali;MLI;SSA
 Malta;MLT;EU
 Myanmar;MMR;OSEA
 Montenegro;MNE;OER
 Mongolia;MNG;CWA
-Northern Mariana Islands;MNP;PAC
+Northern Mariana Islands;MNP;CAZ
 Mozambique;MOZ;SSA
 Mauritania;MRT;SSA
 Montserrat;MSR;LAM
@@ -159,32 +159,32 @@ Malawi;MWI;SSA
 Malaysia;MYS;HSEA
 Mayotte;MYT;SSA
 Namibia;NAM;SSA
-New Caledonia;NCL;PAC
+New Caledonia;NCL;CAZ
 Niger;NER;SSA
 Norfolk Island;NFK;CAZ
 Nigeria;NGA;SSA
 Nicaragua;NIC;LAM
-Niue;NIU;PAC
+Niue;NIU;CAZ
 Netherlands;NLD;EU
 Norway;NOR;EU
 Nepal;NPL;OSA
-Nauru;NRU;PAC
+Nauru;NRU;CAZ
 New Zealand;NZL;CAZ
 Oman;OMN;MENA
 Pakistan;PAK;PAK
 Panama;PAN;LAM
-Pitcairn;PCN;PAC
+Pitcairn;PCN;CAZ
 Peru;PER;LAM
 Philippines;PHL;PHL
-Palau;PLW;PAC
-Papua New Guinea;PNG;PAC
+Palau;PLW;CAZ
+Papua New Guinea;PNG;CAZ
 Poland;POL;EU
 Puerto Rico;PRI;LAM
 Korea, Democratic People's Republic of;PRK;OEA
 Portugal;PRT;EU
 Paraguay;PRY;LAM
 Palestine, State of;PSE;MENA
-French Polynesia;PYF;PAC
+French Polynesia;PYF;CAZ
 Qatar;QAT;MENA
 Reunion;REU;SSA
 Romania;ROU;EU
@@ -197,7 +197,7 @@ Singapore;SGP;HSEA
 South Georgia and the South Sandwich Islands;SGS;LAM
 Saint Helena, Ascension and Tristan da Cunha;SHN;SSA
 Svalbard and Jan Mayen;SJM;EU
-Solomon Islands;SLB;PAC
+Solomon Islands;SLB;CAZ
 Sierra Leone;SLE;SSA
 El Salvador;SLV;LAM
 San Marino;SMR;OER
@@ -219,19 +219,19 @@ Chad;TCD;SSA
 Togo;TGO;SSA
 Thailand;THA;THA
 Tajikistan;TJK;CWA
-Tokelau;TKL;PAC
+Tokelau;TKL;CAZ
 Turkmenistan;TKM;CWA
 Timor-Leste;TLS;OSEA
-Tonga;TON;PAC
+Tonga;TON;CAZ
 Trinidad and Tobago;TTO;LAM
 Tunisia;TUN;MENA
 Turkey;TUR;OER
-Tuvalu;TUV;PAC
+Tuvalu;TUV;CAZ
 Taiwan, Province of China;TWN;OEA
 Tanzania, United Republic of;TZA;SSA
 Uganda;UGA;SSA
 Ukraine;UKR;OER
-United States Minor Outlying Islands;UMI;PAC
+United States Minor Outlying Islands;UMI;CAZ
 Uruguay;URY;LAM
 United States;USA;USA
 Uzbekistan;UZB;CWA
@@ -241,9 +241,9 @@ Venezuela, Bolivarian Republic of;VEN;LAM
 Virgin Islands, British;VGB;LAM
 Virgin Islands, U.S.;VIR;LAM
 Viet Nam;VNM;VNM
-Vanuatu;VUT;PAC
-Wallis and Futuna;WLF;PAC
-Samoa;WSM;PAC
+Vanuatu;VUT;CAZ
+Wallis and Futuna;WLF;CAZ
+Samoa;WSM;CAZ
 Yemen;YEM;MENA
 South Africa;ZAF;SSA
 Zambia;ZMB;SSA
