@@ -14,6 +14,8 @@
 #' @importFrom utils read.csv2
 #' @importFrom dplyr filter
 #' @importFrom quitte as.quitte
+#' @importFrom utils read.csv
+#' @importFrom dplyr bind_rows select mutate
 #'
 readUNComtradeMaterialsTrade <- function() {
   
