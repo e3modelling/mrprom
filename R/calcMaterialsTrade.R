@@ -65,9 +65,13 @@ calcMaterialsTrade <- function() {
   getItems(final_products_after_rolling, 3.3) <- "STEEL"
   
   xfinal <- mbind(pig_iron, DRI, scrap_input, final_products_after_rolling)
+  
+  xfinal <- xfinal / 1e9
+  
+  getItems(xfinal, 3.2) <- "Mt" #kg tomegatonnes
     
   list(x = xfinal,
        weight = NULL,
-       unit = "kg",
+       unit = "Mt",
        description = "MaterialsTrade from UN Comtrade data")
 }
