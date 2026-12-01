@@ -1408,6 +1408,21 @@ fullOPEN_PROM <- function() {
               append = TRUE
   )
 
+  x <- calcOutput(type = "MaterialsTrade", aggregate = TRUE)
+  xq <- as.quitte(x) %>%
+    select(c("period", "value", "region", "variable", "type")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iMaterialsTrade.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iMaterialsTrade.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
   return(list(
     x = x,
     weight = NULL,
