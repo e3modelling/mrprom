@@ -7,10 +7,10 @@
 calcIDataPriceMaterials()
 }
 \value{
-Prices
+Price Materials
 }
 \description{
-IDataPriceMaterials
+calcIDataPriceMaterials
 }
 \examples{
 \dontrun{
