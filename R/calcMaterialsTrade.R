@@ -2,7 +2,7 @@
 #'
 #' @return The read-in data into a magpie object.
 #'
-#' @author Anastasis Giannousakis, Fotis Sioutas, Giannis Tolios
+#' @author Fotis Sioutas
 #'
 #' @examples
 #' \dontrun{
@@ -68,10 +68,10 @@ calcMaterialsTrade <- function() {
   
   xfinal <- xfinal / 1e9
   
-  getItems(xfinal, 3.2) <- "Mt" #kg tomegatonnes
+  getItems(xfinal, 3.2) <- "Mt" #kg to megatonnes
     
   list(x = xfinal,
        weight = NULL,
        unit = "Mt",
-       description = "MaterialsTrade from UN Comtrade data")
+       description = "Materials Trade from UN Comtrade data")
 }
