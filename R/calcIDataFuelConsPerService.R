@@ -27,12 +27,17 @@ calcIDataFuelConsPerService <- function() {
     as.quitte() %>%
     rename(prod = value) %>%
     select(region, period, dsbs, ind_servs, inditech, prod) %>%
-    left_join(SFCGlobal, by = c("dsbs", "ind_servs", "inditech"), relationship = "many-to-many") %>%
-    mutate(value = (prod + 1e-6) * SFC) %>%
+    full_join(SFCGlobal, by = c("dsbs", "ind_servs", "inditech"), relationship = "many-to-many") %>%
+    mutate(
+      prod = ifelse(dsbs == "IS", prod, prod + 1e-6),
+      value = prod * SFC
+    ) %>%
     group_by(region, period, dsbs, ef) %>%
     mutate(value = value / sum(value, na.rm = T)) %>%
     ungroup() %>%
-    select(region, period, dsbs, ind_servs, inditech, ef, value)
+    select(region, period, dsbs, ind_servs, inditech, ef, value) %>%
+    # FIXME: No production is transaltes to 0 fuel consumption
+    mutate(value = ifelse(is.nan(value), 0, value))
 
   fuel <- calcOutput(type = "IFuelCons2", aggregate = FALSE) %>%
     as.quitte() %>%

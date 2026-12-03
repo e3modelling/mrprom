@@ -41,7 +41,7 @@ calcMaterialsTrade <- function() {
   DRI <- x[, , "7203"]
   DRI <- dimSums(DRI, 3.3)
   DRI <- add_dimension(DRI, dim = 3.3, add = "type")
-  getItems(DRI, 3.3) <- "DRI"
+  getItems(DRI, 3.3) <- "SPNGIRN"
   
   # Scrap input
   scrap_input <- x[, , "7204"]
@@ -62,14 +62,13 @@ calcMaterialsTrade <- function() {
   )]
   final_products_after_rolling <- dimSums(final_products_after_rolling, 3.3)
   final_products_after_rolling <- add_dimension(final_products_after_rolling, dim = 3.3, add = "type")
-  getItems(final_products_after_rolling, 3.3) <- "STEEL"
+  getItems(final_products_after_rolling, 3.3) <- "PRIM_STEEL"
   
   xfinal <- mbind(pig_iron, DRI, scrap_input, final_products_after_rolling)
   
   xfinal <- xfinal / 1e9
   
   getItems(xfinal, 3.2) <- "Mt" #kg to megatonnes
-    
   list(x = xfinal,
        weight = NULL,
        unit = "Mt",

@@ -71,8 +71,7 @@ calcOwnEnergyTransf <- function() {
     select(region, period, flow, ef, value) %>%
     rename(variable = ef)
 
-  ownEnergy <- ownEnergy %>%
-    rbind(DRI)
+  ownEnergy <- ownEnergy
   #  --------------------------------------
 
   ownEnergy <- ownEnergy %>%

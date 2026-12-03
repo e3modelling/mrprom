@@ -1171,77 +1171,19 @@ fullOPEN_PROM <- function() {
   )
 
   fuel <- calcOutput(type = "IDataFuelConsPerService", aggregate = TRUE)
-
   x <- fuel / prod
-  xq <- as.quitte(x)
-  xq_original <- xq
-  # Calculate fuel means ONLY from the relevant steel technologies
-  fuel_means <- xq %>%
-    filter(
-      period %in% 2019:2023,
-      dsbs == "IS",
-      ind_servs == c("PRIM_STEEL","SEC_STEEL"),
-      inditech %in% c("BOF", "EAF"),
-      !is.na(value),
-      is.finite(value),
-      value != 0
-    ) %>%
-    group_by(ind_servs, inditech, ef) %>%
-    summarise(
-      fuel_mean = mean(value),
-      .groups = "drop"
-    )
-  xq_steel <- xq %>%
-    filter(
-      dsbs == "IS",
-      ind_servs %in% c("PRIM_STEEL","SEC_STEEL"),
-      inditech %in% c("EAF", "BOF")
-    ) %>%
-    left_join(fuel_means, by = c("ind_servs", "inditech", "ef")) %>%
-    mutate(
-      value = ifelse(
-        period %in% 2019:2023 &
-        (is.na(value) | is.infinite(value)),
-        fuel_mean,
-        value
-      )
-    ) %>%
-    select(-fuel_mean) %>%
-    interpolate_missing_periods(
-      period = 2010:2023,
-      expand.values = TRUE
-    ) %>%
-    group_by(region, dsbs, ind_servs, inditech, ef) %>%
-    mutate(
-      value_2019 = value[period == 2019][1],
-      value = ifelse(
-        period %in% 2010:2018 &
-        (is.na(value) | is.infinite(value)),
-        value_2019,
-        value
-      )
-      ) %>%
-    ungroup() %>%
-    select(-value_2019)
-  xq <- xq_original %>%
-    filter(
-      !(dsbs == "IS" &
-        ind_servs %in% c("PRIM_STEEL","SEC_STEEL") &
-        inditech %in% c("EAF", "BOF"))
-    ) %>%
-    bind_rows(xq_steel) %>%
-    mutate(
-      value = ifelse(is.na(value) | is.infinite(value), 0, value)
-    ) %>%
-    mutate(
-      value = ifelse(
-      inditech == "THEATPUMP",
-      0.3, #FIX ME: assumption for the heat pumps to be less than ELC
-      value
-      )
-    ) %>%
+
+  global_x <- dimSums(fuel, dim = 1, na.rm = T) / dimSums(prod, dim = 1, na.rm = T)
+  global_x[is.na(global_x)] <- 0
+
+  for (reg in getRegions(x)) {
+    tmp <- x[reg, , ]
+    tmp[is.na(tmp)] <- global_x[1, , ][is.na(tmp)]
+    x[reg, , ] <- tmp
+  }
+
+  xq <- as.quitte(x) %>%
     select(c("region", "period", "dsbs", "ind_servs", "inditech", "ef", "value")) %>%
-    distinct(region,period,dsbs,ind_servs,inditech,ef,.keep_all = TRUE) %>%
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy,dummy,dummy", paste(colnames(xq)[6:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iDataIndustrySFC.csv"))
@@ -1374,14 +1316,15 @@ fullOPEN_PROM <- function() {
     col.names = FALSE,
     append = TRUE
   )
-   
+
   x <- calcOutput("IndustryCosts", aggregate = FALSE)
   xq <- as.quitte(x) %>%
-  select(c("technology", "variable", "period", "value")) %>%
-  pivot_wider(
-    names_from = "period",
-    values_from = "value")
-  fheader <- paste("dummy,dummy",paste(colnames(xq)[3:length(colnames(xq))], collapse = ","),sep = ",")
+    select(c("technology", "variable", "period", "value")) %>%
+    pivot_wider(
+      names_from = "period",
+      values_from = "value"
+    )
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iIndustryCosts.csv")
   write.table(
     xq,
@@ -1392,7 +1335,7 @@ fullOPEN_PROM <- function() {
     col.names = FALSE,
     append = TRUE
   )
-  
+
   x <- calcOutput(type = "IFuelConsNEN", aggregate = TRUE)
   xq <- as.quitte(x) %>%
     select(c("period", "value", "region", "dsbs", "ef")) %>%
@@ -1400,12 +1343,12 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iFuelConsNEN.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iFuelConsNEN.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iFuelConsNEN.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   x <- calcOutput(type = "MaterialsTrade", aggregate = TRUE)

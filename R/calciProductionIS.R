@@ -50,6 +50,19 @@ calciProductionIS <- function(subtype = "All") {
       inditech = ifelse(inditech == "DRI", "EAF", inditech)
     )
 
+  prod_extra <- prod %>%
+    filter(
+      ind_servs == "PRIM_STEEL",
+      inditech %in% c("BOF", "EAF")
+    ) %>%
+    mutate(
+      ind_servs = ifelse(inditech == "BOF", "PIGIRON", "SPNGIRN"),
+      inditech = ifelse(inditech == "BOF", "BF", "CONVDRI"),
+      value = value * ifelse(inditech == "BF", 0.9, 0.99)
+    )
+
+  prod <- rbind(prod, prod_extra)
+
   # --------------------- Rest of the sectors -----------------------
   REST <- NULL
   if (subtype == "All") {
