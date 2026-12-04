@@ -9,7 +9,7 @@
 #'
 #' @examples
 #' \dontrun{
-#' a <- retrieveData("fullVALIDATION_ADB", puc=F, renv=F, regionmapping = "regionmappingADB.csv", dev=dev)
+#' a <- retrieveData("VALIDATION_ADB", puc=F, renv=F, regionmapping = "regionmappingADB.csv", dev=dev)
 #' }
 #'
 #' @importFrom quitte as.quitte write.mif
@@ -793,9 +793,9 @@ fullVALIDATION_ADB <- function() {
   IRENACapacity[is.na(IRENACapacity)] <- 0
   IRENACapacity <- toolAggregate(IRENACapacity, rel = rmap)
   
-  EmberCapacity_GLO <- dimSums(IRENACapacity, 1)
-  getItems(EmberCapacity_GLO, 1) <- "World"
-  IRENACapacity <- mbind(IRENACapacity, EmberCapacity_GLO)
+  IRENACapacity_GLO <- dimSums(IRENACapacity, 1)
+  getItems(IRENACapacity_GLO, 1) <- "World"
+  IRENACapacity <- mbind(IRENACapacity, IRENACapacity_GLO)
   
   IRENACapacity_total <- dimSums(IRENACapacity, 3)
   getItems(IRENACapacity_total, 3) <- "Capacity|Electricity"
@@ -869,9 +869,9 @@ fullVALIDATION_ADB <- function() {
   getItems(IRENAGeneration_GLO, 1) <- "World"
   IRENAGeneration <- mbind(IRENAGeneration, IRENAGeneration_GLO)
   
-  EmberSE_total <- dimSums(IRENAGeneration, 3)
-  getItems(EmberSE_total, 3) <- "Secondary Energy|Electricity"
-  IRENAGeneration <- mbind(IRENAGeneration, EmberSE_total)
+  IRENAGeneration_total <- dimSums(IRENAGeneration, 3)
+  getItems(IRENAGeneration_total, 3) <- "Secondary Energy|Electricity"
+  IRENAGeneration <- mbind(IRENAGeneration, IRENAGeneration_total)
   
   # write data in mif file
   write.report(IRENAGeneration[, years_in_horizon, ],file = "reporting.mif", model = "IRENAGeneration", unit = "TWh", append = TRUE, scenario = "historical")
