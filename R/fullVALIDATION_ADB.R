@@ -22,7 +22,7 @@
 fullVALIDATION_ADB <- function() {
   
   # Read regional mapping
-  rmap <- toolGetMapping(getConfig("regionmapping"), "regional", where = "mrprom")
+  rmap <- toolGetMapping(("regionmappingADB.csv"), "regional", where = "mrprom")
   
   horizon <-c(2010:2100)
   
@@ -368,7 +368,8 @@ fullVALIDATION_ADB <- function() {
   dataFuelCons_INDSE <- dataFuelCons[,,c("IS","NF","CH","BM","PP","FD","EN","TX","OE","OI")]
   dataFuelCons_DOMSE <- dataFuelCons[,,c("SE", "AG", "HOU")]
   dataFuelCons_NENSE <- dataFuelCons[,,c("NEN","PCH")]
-  dataFuelCons_BU <- dataFuelCons[,,c("BU")]
+  dataFuelCons_BU <- dataFuelCons[,,c("BMAR", "BAV")]
+  dataFuelCons_BU <- dimSums(dataFuelCons_BU, 3)
   dataFuelCons_TRANSE <- dataFuelCons[,,c("PA")]
   
   getItems(dataFuelCons_INDSE, 3) <- paste0("Final Energy|Industry|", c("Iron and Steel","Non Ferrous Metals","Chemicals",
@@ -782,7 +783,7 @@ fullVALIDATION_ADB <- function() {
   
   IRENACapacityRenewables <- IRENACapacity[, , renewables]
   IRENACapacityRenewables <- dimSums(IRENACapacityRenewables, 3)
-  getItems(IRENACapacityRenewables, 1) <- "Renewables"
+  getItems(IRENACapacityRenewables, 3) <- "Renewables"
   IRENACapacity <- mbind(IRENACapacity, IRENACapacityRenewables)
   
   getItems(IRENACapacity, 3) <- paste0("Capacity|Electricity","|", getItems(IRENACapacity, 3))
@@ -854,7 +855,7 @@ fullVALIDATION_ADB <- function() {
   
   IRENAGenerationRenewables <- IRENAGeneration[, , renewables]
   IRENAGenerationRenewables <- dimSums(IRENAGenerationRenewables, 3)
-  getItems(IRENAGenerationRenewables, 1) <- "Renewables"
+  getItems(IRENAGenerationRenewables, 3) <- "Renewables"
   IRENAGeneration <- mbind(IRENAGeneration, IRENAGenerationRenewables)
   
   getItems(IRENAGeneration, 3) <- paste0("Secondary Energy|Electricity","|", getItems(IRENAGeneration, 3))
