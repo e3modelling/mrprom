@@ -18,5 +18,5 @@ a <- calcOutput(type = "MaterialsTrade", aggregate = TRUE)
 }
 }
 \author{
-Anastasis Giannousakis, Fotis Sioutas, Giannis Tolios
+Fotis Sioutas
 }
