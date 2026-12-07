@@ -56,8 +56,8 @@ calcIDataIronSteelSFC <- function() {
         INDDOM == "IS" & IND_SERVS == "PRIM_STEEL" & INDITECH == "BOF" & !(EF == "ELC") ~ 0.8 * 0.0287, #1.2GJ/t=0.0287 is an approximation
         INDDOM == "IS" & IND_SERVS == "SEC_STEEL" & INDITECH == "EAF" & EF == "ELC" ~ 0.85 * 0.06759,
         INDDOM == "IS" & IND_SERVS == "SEC_STEEL" & INDITECH == "EAF" & !(EF == "ELC") ~ 0.15 * 0.06759, # CHECK IF EAF HAS THERMAL INPUT
-        INDDOM == "IS" & IND_SERVS == "PIGIRON" & INDITECH == "BF" & EF == "ELC" ~ 0.1 * 0.08,
-        INDDOM == "IS" & IND_SERVS == "PIGIRON" & INDITECH == "BF" & !(EF == "ELC") ~ 0.9 * 0.08,
+        INDDOM == "IS" & IND_SERVS == "PIGIRON" & INDITECH == "BF" & EF == "ELC" ~ 0.1 * 0.12,
+        INDDOM == "IS" & IND_SERVS == "PIGIRON" & INDITECH == "BF" & !(EF == "ELC") ~ 0.9 * 0.12,
         INDDOM == "IS" & IND_SERVS == "SPNGIRN" & INDITECH == "CONVDRI" & EF == "ELC" ~ 0.05 * 0.250,
         INDDOM == "IS" & IND_SERVS == "SPNGIRN" & INDITECH == "CONVDRI" & !(EF == "ELC") ~ 0.95 * 0.250,
         !(INDDOM == "IS") ~ 1,

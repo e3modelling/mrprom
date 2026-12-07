@@ -1173,7 +1173,7 @@ fullOPEN_PROM <- function() {
   fuel <- calcOutput(type = "IDataFuelConsPerService", aggregate = TRUE)
   x <- fuel / prod
 
-  global_x <- dimSums(fuel, dim = 1, na.rm = T) / dimSums(prod, dim = 1, na.rm = T)
+  global_x <- dimSums(fuel["IND", invert = T], dim = 1, na.rm = T) / dimSums(prod["IND", invert = T], dim = 1, na.rm = T)
   global_x[is.na(global_x)] <- 0
 
   for (reg in getRegions(x)) {
