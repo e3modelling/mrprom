@@ -62,7 +62,7 @@ readTSharesINDSE <- function(subtype) {
                             type = "blabla_export",
                             where = "mrprom")
     
-    INDSE <- c(INDSE[,1],c("NEN","PCH"))
+   INDSE <- c(INDSE[,1])#,c("NEN","PCH")
     
     x_growth <- x_growth %>%
       mutate(value = if_else(is.na(value), 0, value))#for one year of MALTA
@@ -162,7 +162,7 @@ readTSharesINDSE <- function(subtype) {
                             type = "blabla_export",
                             where = "mrprom")
     
-    INDSE <- c(INDSE[,1],c("NEN","PCH"))
+    INDSE <- c(INDSE[,1])#,c("NEN","PCH")
     
     x <- add_columns(x, addnm = "OE", dim = 3.2, fill = NA)
     x[,,"OE"] <- x[,,"OI"]
@@ -290,6 +290,8 @@ readTSharesINDSE <- function(subtype) {
     x <- as.quitte(df_filled)
     x <- as.magpie(x)
     
+    x <- x[,,c("NEN", "PCH"), invert = TRUE]
+    
     IFuelCons2 <- calcOutput(type = "IFuelCons2", aggregate = TRUE, regionmapping = "regionmappingOPDEV5.csv")
     IFuelCons2 <- dimSums(IFuelCons2, 3.2)[getItems(x,1),,getItems(x,3.1)]
     
@@ -342,6 +344,8 @@ readTSharesINDSE <- function(subtype) {
     
     x <- as.quitte(x)
     x <- as.magpie(x)
+    
+    x <- x[,,c("NEN", "PCH"), invert = TRUE]
   }
   
   list(x = x,
