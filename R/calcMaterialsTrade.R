@@ -73,6 +73,11 @@ calcMaterialsTrade <- function() {
   shareSEC_STEEL <- shareSEC_STEEL[,2023,]
   sharePRIM_STEEL <- collapseDim(sharePRIM_STEEL, c(2,3))
   shareSEC_STEEL <- collapseDim(shareSEC_STEEL, c(2,3))
+
+  # ----------- Data handling -----
+  sharePRIM_STEEL["MYS", , ] <- 0
+  shareSEC_STEEL["MYS", , ] <- 1
+  # ----------------------
   
   PRIM_STEEL <- final_products_after_rolling * sharePRIM_STEEL
   getItems(PRIM_STEEL, 3.3) <- "PRIM_STEEL"
