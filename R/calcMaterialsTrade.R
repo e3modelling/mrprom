@@ -62,13 +62,30 @@ calcMaterialsTrade <- function() {
   )]
   final_products_after_rolling <- dimSums(final_products_after_rolling, 3.3)
   final_products_after_rolling <- add_dimension(final_products_after_rolling, dim = 3.3, add = "type")
-  getItems(final_products_after_rolling, 3.3) <- "PRIM_STEEL"
+  getItems(final_products_after_rolling, 3.3) <- "STEEL"
   
-  xfinal <- mbind(pig_iron, DRI, scrap_input, final_products_after_rolling)
+  ProductionIS <- calcOutput(type = "iProductionIS", aggregate = FALSE)
+  ProductionIS <- dimSums(ProductionIS, 3.2, na.rm = TRUE)
+  ProductionIS <- dimSums(ProductionIS, 3.1, na.rm = TRUE)
+  sharePRIM_STEEL <-  ProductionIS[,,c("PRIM_STEEL")] / dimSums(ProductionIS[,,c("PRIM_STEEL", "SEC_STEEL" )], 3, na.rm = TRUE)
+  shareSEC_STEEL <-  ProductionIS[,,c("SEC_STEEL")] / dimSums(ProductionIS[,,c("PRIM_STEEL", "SEC_STEEL" )], 3, na.rm = TRUE)
+  sharePRIM_STEEL <- sharePRIM_STEEL[,2023,]
+  shareSEC_STEEL <- shareSEC_STEEL[,2023,]
+  sharePRIM_STEEL <- collapseDim(sharePRIM_STEEL, c(2,3))
+  shareSEC_STEEL <- collapseDim(shareSEC_STEEL, c(2,3))
+  
+  PRIM_STEEL <- final_products_after_rolling * sharePRIM_STEEL
+  getItems(PRIM_STEEL, 3.3) <- "PRIM_STEEL"
+  SEC_STEEL <- final_products_after_rolling * shareSEC_STEEL
+  getItems(SEC_STEEL, 3.3) <- "SEC_STEEL"
+  
+  
+  xfinal <- mbind(pig_iron, DRI, scrap_input, PRIM_STEEL, SEC_STEEL)
   
   xfinal <- xfinal / 1e9
   
   getItems(xfinal, 3.2) <- "Mt" #kg to megatonnes
+  
   list(x = xfinal,
        weight = NULL,
        unit = "Mt",
