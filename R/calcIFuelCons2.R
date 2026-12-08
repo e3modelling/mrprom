@@ -84,10 +84,10 @@ calcIFuelCons2 <- function(subtype = "ALL") {
     # map IEA flows to OPEN-PROM subsectors
     inner_join(sbsIEAtoPROM, by = "flow", relationship = "many-to-many")
 
-  dataFuelCons <- processNetotNenpch(dataFuelCons, fuelMap) %>%
-    # Aggregate to OPEN-PROM's EFs & SBS
-    group_by(region, period, OPEN.PROM, variable) %>%
-    summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
+  # dataFuelCons <- processNetotNenpch(dataFuelCons, fuelMap) %>%
+  #  # Aggregate to OPEN-PROM's EFs & SBS
+  #  group_by(region, period, OPEN.PROM, variable) %>%
+  #  summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
 
   fuelCons <- disaggregateTechs(dataFuelCons, fStartHorizon, fuelMap)
 
@@ -111,7 +111,7 @@ calcIFuelCons2 <- function(subtype = "ALL") {
     mutate(value = ifelse(is.na(value.y), value.x, value.x - value.y)) %>%
     select(region, period, DSBS, EF, value)
   #------------------------------------------------------------------------
-  if (subtype %in% c("INDSE", "DOMSE", "NENSE", "TRANSE")) {
+  if (subtype %in% c("INDSE", "DOMSE", "TRANSE")) {
     subtype <- toolGetMapping(paste0(subtype, ".csv"),
       type = "blabla_export",
       where = "mrprom"
@@ -149,6 +149,7 @@ disaggregateTechs <- function(dataFuelCons, fStartHorizon, fuelMap) {
     select(-c("value.x", "value.y")) %>%
     rename(DSBS = OPEN.PROM, EF = variable)
 }
+
 
 processNetotNenpch <- function(dataFuelCons, fuelMap) {
   # filter IEA with "NEN", "PCH"
