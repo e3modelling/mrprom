@@ -86,8 +86,9 @@ calcIFuelCons2 <- function(subtype = "ALL") {
 
   # dataFuelCons <- processNetotNenpch(dataFuelCons, fuelMap) %>%
   #  # Aggregate to OPEN-PROM's EFs & SBS
-  #  group_by(region, period, OPEN.PROM, variable) %>%
-  #  summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
+    dataFuelCons <- dataFuelCons %>% 
+    group_by(region, period, OPEN.PROM, variable) %>%
+    summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
 
   fuelCons <- disaggregateTechs(dataFuelCons, fStartHorizon, fuelMap)
 
