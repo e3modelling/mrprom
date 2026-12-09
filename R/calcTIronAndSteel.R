@@ -182,6 +182,8 @@ getPrimesIronAndSteel <- function() {
   
   a <- a[,2010:2070,]
   
+  a <- add_columns(a, addnm = "y2100", dim = 2, fill = 0)
+  
   a <-   as.quitte(a) %>%
     interpolate_missing_periods(period = seq(2010, 2100, 1), expand.values = TRUE)
   
@@ -284,6 +286,8 @@ getIEAIronAndSteel <- function() {
   a[,2010,] <- a[,2011,]
   
   a <- a[,2010:2050,]
+  
+  a <- add_columns(a, addnm = "y2100", dim = 2, fill = 0)
   
   a <-   as.quitte(a) %>%
     interpolate_missing_periods(period = seq(2010, 2100, 1), expand.values = TRUE)
