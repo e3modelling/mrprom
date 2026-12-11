@@ -1,0 +1,30 @@
+OPEN-PROM,Description,ITOM Energy Form,Itom Energy Carriers
+HCL,"Hard Coal, Coke and Other Solids",Hard Coal,"Coking Coal, PCI Coal, Coke "
+LGN,Lignite,,
+CRO,Crude Oil and Feedstocks,,
+LPG,Liquefied Petroleum Gas,,
+GSL,Gasoline,,
+KRS,Kerosene,,
+GDO,Diesel Oil,,
+RFO,Residual Fuel Oil,,
+OLQ,Other Liquids,,
+NGS,Natural Gas,Natural Gas,Fossil Gas
+OGS,Other Gases,,
+NUC,Nuclear,,
+STE,Steam,,
+HYD,Hydro,,
+WND,Wind,,
+SOL,Solar,,
+BMSWAS,Biomass and Waste,Biomass,"Biomass, Charcoal"
+GEO,"Geothermal and other renewable sources (Tidal, etc)",,
+MET,Methanol,,
+ETH,Ethanol,,
+BGDO,Biodiesel,,
+BGSL,Biogasoline,,
+BKRS,Biokerosene,,
+BGAS,Biogas,,
+H2F,Hydrogen,Hydrogen,Hydrogen
+ELC,Electricity,Electricity,Electricity
+BFG,Blast furnace gas,,
+COKE,Coke for Iron and Steel,,
+COG,Coke oven gas,,

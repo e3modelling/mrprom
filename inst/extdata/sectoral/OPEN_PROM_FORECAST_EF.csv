@@ -1,0 +1,30 @@
+OPEN-PROM,Description,FORECAST Energy Form,FORECAST Energy Carriers
+HCL,"Hard Coal, Coke and Other Solids",Hard Coal,"Coal, pet coke "
+LGN,Lignite,Lignite,Lignite
+CRO,Crude Oil and Feedstocks,Crude Oil,Crude oil /Naphtha 
+LPG,Liquefied Petroleum Gas,LPG,LPG
+GSL,Gasoline,Gasoline,Gasoline
+KRS,Kerosene,Kerosene,Kerosene
+GDO,Diesel Oil,Light fuel oil,Light fuel oil
+RFO,Residual Fuel Oil,Heavy fuel oil,Heavy fuel oil
+OLQ,Other Liquids,,
+NGS,Natural Gas,Natural Gas,Natural Gas
+OGS,Other Gases,Derived gases,Derived gases
+NUC,Nuclear,,
+STE,Steam,Steam,Steam
+HYD,Hydro,,
+WND,Wind,,
+SOL,Solar,,
+BMSWAS,Biomass and Waste,Biomass,Biomass
+GEO,"Geothermal and other renewable sources (Tidal, etc)",,
+MET,Methanol,,
+ETH,Ethanol,,
+BGDO,Biodiesel,Renewable light fuel oil,Renewable light fuel oil
+BGSL,Biogasoline,Renewable gasoline,Renewable gasoline
+BKRS,Biokerosene,Renewable kerosene,Renewable kerosene
+BGAS,Biogas,,
+H2F,Hydrogen,Hydrogen,Hydrogen
+ELC,Electricity,Electricity,Electricity
+BFG,Blast furnace gas,,
+COKE,Coke for Iron and Steel,,
+COG,Coke oven gas,,
