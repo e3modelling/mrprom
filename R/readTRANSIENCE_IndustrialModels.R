@@ -12,10 +12,10 @@
 #' }
 #'
 #' @importFrom utils read.csv
-#' @importFrom dplyr filter select distinct
+#' @importFrom dplyr filter select distinct mutate rename
 #' @importFrom tidyr pivot_longer
-#' @importFrom quitte as.quitte
-#' @importFrom readxl read_excel excel_sheets
+#' @importFrom quitte as.quitte interpolate_missing_periods
+#' @importFrom readxl read_excel
 #'
 readTRANSIENCE_IndustrialModels <- function() {
   
@@ -29,6 +29,7 @@ readTRANSIENCE_IndustrialModels <- function() {
   FORECAST_regions <- toolGetMapping(name = "FORECAST_OPEN_PROM_regions.csv", type = "regional", where = "mrprom")
   ITOM_regions <- toolGetMapping(name = "ITOM_OPEN_PROM_regions.csv", type = "regional", where = "mrprom")
   
+  #----------------------------FinalEnergyItom---------------------------------------
   FinalEnergyItom <- FinalEnergyItom %>%
     tidyr::pivot_longer(
       cols = `2020`:`2050`,
@@ -68,18 +69,89 @@ readTRANSIENCE_IndustrialModels <- function() {
   IFuelCons2 <- add_dimension(IFuelCons2, dim = 3.3, add = "unit", nm = "Mtoe")
   names(dimnames(IFuelCons2))[3] <- "variable.ef.unit"
   
-  x <- as.quitte(x)
-  x <- as.magpie(x)
+  IFuelCons2 <- as.quitte(IFuelCons2) %>% as.magpie()
   
-  x[is.na(x)] <- 0
+  FinalEnergyItom <- add_columns(FinalEnergyItom, addnm = setdiff(getItems(IFuelCons2,3),getItems(FinalEnergyItom,3)), dim = 3, fill = 0)
+  FinalEnergyItom <- add_columns(FinalEnergyItom, addnm = setdiff(getItems(IFuelCons2,1),getItems(FinalEnergyItom,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(FinalEnergyItom)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  FinalEnergyItom <- as.quitte(FinalEnergyItom) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  FinalEnergyItom <- FinalEnergyItom[,2025:max(years_interpolation),]
+  
+  FinalEnergyItom <- add_dimension(FinalEnergyItom, dim = 3.4, add = "source", nm = "FinalEnergyItom")
+  
+  #----------------------------FinalEnergyForecast---------------------------------------
+  FinalEnergyForecast <- FinalEnergyForecast %>%
+    tidyr::pivot_longer(
+      cols = `2025`:`2050`,
+      names_to = "period",
+      values_to = "value"
+    ) %>%
+    mutate(period = as.integer(period)) %>%
+    dplyr::rename(ef = variable)
+  
+  FinalEnergyForecast <- as.quitte(FinalEnergyForecast) %>% as.magpie()
+  
+  fuels <- sub(".*\\|", "", getItems(FinalEnergyForecast, 3.4))
+  
+  FinalEnergyForecast <- setItems(FinalEnergyForecast, fuels, dim = 3.4)
+  
+  FinalEnergyForecast <- collapseDim(FinalEnergyForecast, 3.2)
+  FinalEnergyForecast <- collapseDim(FinalEnergyForecast, 3.1)
+  
+  FORECAST_EF <- FORECAST_EF %>%
+    dplyr::filter(!is.na(FORECAST.Energy.Form) & trimws(FORECAST.Energy.Form) != "")
+  FORECAST_EF <- FORECAST_EF %>%
+    filter(`FORECAST.Energy.Form` %in% getItems(FinalEnergyForecast, 3.2))
+  
+  # EF
+  FinalEnergyForecast <- toolAggregate(FinalEnergyForecast, dim = 3.2, rel = FORECAST_EF, from = "FORECAST.Energy.Form", to = "OPEN.PROM")
+  
+  PJ_to_Mtoe <- 1 / 41.868
+  
+  FinalEnergyForecast <- FinalEnergyForecast * PJ_to_Mtoe
+  
+  getItems(FinalEnergyForecast, 3.1) <- "Mtoe"
+  
+  #regions
+  FORECAST_regions <- FORECAST_regions %>%
+    filter(!is.na(OPEN.PROM.regions) & OPEN.PROM.regions != "")
+  
+  FORECAST_regions <- FORECAST_regions %>%
+    filter(!(`FORECAST.regions` %in% c("NO", "CH")))
+  
+  FinalEnergyForecast <- toolAggregate(FinalEnergyForecast[FORECAST_regions[["FORECAST.regions"]],,], dim = 1, rel = FORECAST_regions, from = "FORECAST.regions", to = "OPEN.PROM.regions")
+  
+  FinalEnergyForecast <- add_dimension(FinalEnergyForecast, dim = 3.3, add = "variable", nm = "IS")
+  
+  FinalEnergyForecast <- as.quitte(FinalEnergyForecast) %>% as.magpie()
+  
+  FinalEnergyForecast <- add_columns(FinalEnergyForecast, addnm = setdiff(getItems(IFuelCons2,3),getItems(FinalEnergyForecast,3)), dim = 3, fill = 0)
+  FinalEnergyForecast <- add_columns(FinalEnergyForecast, addnm = setdiff(getItems(IFuelCons2,1),getItems(FinalEnergyForecast,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(FinalEnergyForecast)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  FinalEnergyForecast <- as.quitte(FinalEnergyForecast) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  FinalEnergyForecast <- add_dimension(FinalEnergyForecast, dim = 3.4, add = "source", nm = "FinalEnergyForecast")
+  
+  x <- mbind(FinalEnergyItom, FinalEnergyForecast)
   
   list(x = x,
        weight = NULL,
-       description = c(category = "Greenhouse Gas Emissions",
-                       type = "Emissions|CO2|Industrial Processes",
-                       filename = "Emissions|CO2|Industrial Processes.xlsx",
-                       `Indicative size (MB)` = 0.101,
-                       dimensions = "2D",
-                       unit = "Mt CO2/yr",
+       description = c(category = "FinalEnergyItom, FinalEnergyForecast",
+                       type = "FinalEnergy",
+                       filename = "SteelFinalEnergy.xlsx",
+                       `Indicative size (MB)` = 0.58,
+                       dimensions = "4D",
+                       unit = "Mtoe",
                        Confidential = "project"))
 }

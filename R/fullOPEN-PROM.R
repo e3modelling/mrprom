@@ -1366,6 +1366,36 @@ fullOPEN_PROM <- function() {
               append = TRUE
   )
   
+  x <- readSource("TRANSIENCE_IndustrialModels")
+  FinalEnergyItom <- x[,,"FinalEnergyItom"]
+  xq <- as.quitte(FinalEnergyItom) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iFinalEnergyItom.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iFinalEnergyItom.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  FinalEnergyForecast <- x[,,"FinalEnergyForecast"]
+  xq <- as.quitte(FinalEnergyForecast) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iFinalEnergyForecast.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iFinalEnergyForecast.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
   return(list(
     x = x,
     weight = NULL,
