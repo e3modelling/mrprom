@@ -352,8 +352,14 @@ calcIEnvPolicies <- function() {
   ######## ProjectCarbonPrices
 
   x <- mbind(x, qcalib, UPTCarbonPrices,ProjectCarbonPrices)
-  x[,2023,c("exogCV_NPi","exogCV_1_5C","exogCV_2C")] <- x[,2025,c("exogCV_NPi","exogCV_1_5C","exogCV_2C")]
-  x[,2024,c("exogCV_NPi","exogCV_1_5C","exogCV_2C")] <- x[,2025,c("exogCV_NPi","exogCV_1_5C","exogCV_2C")]
+  #common historical years
+  policies <- setdiff(
+    getItems(x, dim = 3),
+    c("TRADE", "OPT", "REN", "EFF")
+  )
+  
+  x[, 2010:2025, policies] <- x[, 2010:2025, "exogCV_NPi"]
+  
   
   list(x = x,
        weight = NULL,
