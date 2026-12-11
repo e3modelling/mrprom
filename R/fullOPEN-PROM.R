@@ -1396,6 +1396,36 @@ fullOPEN_PROM <- function() {
               append = TRUE
   )
   
+  x <- readSource("RatioTRANSIENCE_IndustrialModels")
+  RatioItom2025 <- x[,,"RatioItom2025"]
+  xq <- as.quitte(RatioItom2025) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iRatioItom.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iRatioItom.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  RatioForecast2025 <- x[,,"RatioForecast2025"]
+  xq <- as.quitte(RatioForecast2025) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iRatioForecast.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iRatioForecast.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
   return(list(
     x = x,
     weight = NULL,
