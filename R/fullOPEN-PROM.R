@@ -1395,6 +1395,21 @@ fullOPEN_PROM <- function() {
               col.names = FALSE,
               append = TRUE
   )
+  CO2EmissionsITOM <- x[,,"CO2EmissionsITOM"]
+  getItems(CO2EmissionsITOM, 3.3) <- "IS"
+  xq <- as.quitte(CO2EmissionsITOM) %>%
+    select(c("period", "value", "region", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iCO2EmissionsITOMIS.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iCO2EmissionsITOMIS.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
   
   x <- readSource("RatioTRANSIENCE_IndustrialModels")
   RatioItom2025 <- x[,,"RatioItom2025"]

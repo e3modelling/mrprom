@@ -77,6 +77,7 @@ readRatioTRANSIENCE_IndustrialModels <- function() {
   
   RatioItom2025 <- add_columns(RatioItom2025, addnm = c("LGN","BFG","COKE", "COG"), dim = 3, fill = 1)
   RatioItom2025 <- add_columns(RatioItom2025, addnm = setdiff(getItems(x,1),getItems(RatioItom2025,1)), dim = 1, fill = 0)
+  x <- x[,,"Iron and Steel",invert = T]
   RatioItom2025 <- add_columns(RatioItom2025, addnm = setdiff(getItems(x,3.3),getItems(RatioItom2025,3)), dim = 3, fill = 0)
   RatioItom2025 <- add_dimension(RatioItom2025, dim = 3.1, add = "variable", nm = "IS")
   RatioItom2025 <- add_dimension(RatioItom2025, dim = 3.1, add = "unit", nm = "ratio")

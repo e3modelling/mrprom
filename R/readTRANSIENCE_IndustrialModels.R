@@ -20,7 +20,7 @@
 readTRANSIENCE_IndustrialModels <- function() {
   
   FinalEnergyForecast <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "FinalEnergyForecast")
-  FinalEnergyItom <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "FinalEnergyItom")
+  FinalEnergyItom <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "FinalEnergyITOM")
   
   ITOM_SBS <- toolGetMapping(name = "OPEN_PROM_ITOM_SBS.csv", type = "sectoral", where = "mrprom")
   ITOM_EF <- toolGetMapping(name = "OPEN_PROM_ITOM_EF.csv", type = "sectoral", where = "mrprom")
@@ -143,7 +143,40 @@ readTRANSIENCE_IndustrialModels <- function() {
   
   FinalEnergyForecast <- add_dimension(FinalEnergyForecast, dim = 3.4, add = "source", nm = "FinalEnergyForecast")
   
-  x <- mbind(FinalEnergyItom, FinalEnergyForecast)
+  
+  ##############################################
+  
+  CO2EmissionsITOM <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "CO2EmissionsITOM")
+  CO2EmissionsITOM <- CO2EmissionsITOM %>%
+    tidyr::pivot_longer(
+      cols = `2020`:`2050`,
+      names_to = "period",
+      values_to = "value"
+    ) %>%
+    mutate(period = as.integer(period)) %>%
+    dplyr::rename(variable = Name)  %>% select(-c(Model, Scenario))
+  CO2EmissionsITOM <- as.quitte(CO2EmissionsITOM) %>% as.magpie()
+  
+  CO2EmissionsITOM <- toolAggregate(CO2EmissionsITOM, dim = 1, rel = ITOM_regions, from = "Country_ITOM", to = "Country_OPEN_PROM")
+  
+  CO2EmissionsITOM <- add_columns(CO2EmissionsITOM, addnm = setdiff(getItems(IFuelCons2,1),getItems(CO2EmissionsITOM,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(CO2EmissionsITOM)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  CO2EmissionsITOM <- as.quitte(CO2EmissionsITOM) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  CO2EmissionsITOM <- CO2EmissionsITOM[,2025:max(years_interpolation),]
+  getItems(CO2EmissionsITOM, 3.1) <- "Emissions|CO2|Energy|Demand|Industry|Iron and Steel"
+  
+  CO2EmissionsITOM <- add_dimension(CO2EmissionsITOM, dim = 3.3, add = "ef", nm = "Iron and Steel")
+  CO2EmissionsITOM <- add_dimension(CO2EmissionsITOM, dim = 3.4, add = "source", nm = "CO2EmissionsITOM")
+  
+  ############################################## Final ########################
+  x <- mbind(FinalEnergyItom, FinalEnergyForecast, CO2EmissionsITOM)
+  x[is.na(x)] <- 0
   
   list(x = x,
        weight = NULL,
