@@ -153,7 +153,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   getItems(FinalEnergyForecast, 3.1) <- "Mtoe"
   
   FinalEnergyForecast <- as.quitte(FinalEnergyForecast) %>%
-    filter(!("region" %in% c("NO", "CH")))
+    filter(!(region %in% c("NO", "CH")))
   
   FinalEnergyForecast[["region"]] <- toolCountry2isocode(FinalEnergyForecast[["region"]],, mapping = c("Japan" = "JPN"))
   FinalEnergyForecast <- as.quitte(FinalEnergyForecast) %>% as.magpie()
@@ -200,38 +200,67 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   FinalEnergyForecast <- add_dimension(FinalEnergyForecast, dim = 3.4, add = "source", nm = paste0("FinalEnergy ", subtype))
   
-  ##############################################
+  ##############################################Emissions
+  CO2EmissionsForecast <- Forecast[,,"Emissions"]
+  CO2EmissionsForecast <- collapseDim(CO2EmissionsForecast, 3.3)
+  CO2EmissionsForecast <- collapseDim(CO2EmissionsForecast, 3.2)
   
-  CO2EmissionsITOM <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "CO2EmissionsITOM")
-  CO2EmissionsITOM <- CO2EmissionsITOM %>%
-    tidyr::pivot_longer(
-      cols = `2020`:`2050`,
-      names_to = "period",
-      values_to = "value"
-    ) %>%
-    mutate(period = as.integer(period)) %>%
-    dplyr::rename(variable = Name)  %>% select(-c(Model, Scenario))
-  CO2EmissionsITOM <- as.quitte(CO2EmissionsITOM) %>% as.magpie()
+  EnergyIndustry <- CO2EmissionsForecast[,,"Energy"]
+  EnergyIndustry <- collapseDim(EnergyIndustry, 3.3)
+  EnergyIndustry <- collapseDim(EnergyIndustry, 3.2)
   
-  CO2EmissionsITOM <- toolAggregate(CO2EmissionsITOM, dim = 1, rel = ITOM_regions, from = "Country_ITOM", to = "Country_OPEN_PROM")
+  # Get all variable names
+  vars <- dimnames(EnergyIndustry)[[3]]
   
-  CO2EmissionsITOM <- add_columns(CO2EmissionsITOM, addnm = setdiff(getItems(IFuelCons2,1),getItems(CO2EmissionsITOM,1)), dim = 1, fill = 0)
+  # Split into levels
+  parts <- strsplit(vars, ".", fixed = TRUE)
   
-  years_interpolation <- getYears(CO2EmissionsITOM)
+  # Keep only variables where 3.8 is NA
+  keep <- vapply(parts, function(x) {
+    x[4] == "NA"
+  }, logical(1))
+  
+  # Filter FinalEnergyForecast
+  EnergyIndustry <- EnergyIndustry[, , keep]
+  
+  EnergyIndustry <- collapseDim(EnergyIndustry, 3.4)
+  
+  EnergyIndustry <- toolAggregate(
+    EnergyIndustry,
+    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+  )
+  
+  EnergyIndustry <- as.quitte(EnergyIndustry) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  EnergyIndustry[["region"]] <- toolCountry2isocode(EnergyIndustry[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  EnergyIndustry <- as.quitte(EnergyIndustry) %>% as.magpie()
+  
+  EnergyIndustry <- collapseDim(EnergyIndustry, 3.2)
+  
+  EnergyIndustry <- as.quitte(EnergyIndustry) %>%
+    select(-variable) %>%
+    rename(
+      variable = ef6
+    ) %>% as.quitte() %>% as.magpie()
+  
+  EnergyIndustry <- add_columns(EnergyIndustry, addnm = setdiff(DSBS[["DSBS"]],getItems(EnergyIndustry,3.1)), dim = 3.1, fill = 0)
+  EnergyIndustry <- add_columns(EnergyIndustry, addnm = setdiff(getItems(IFuelCons2,1),getItems(EnergyIndustry,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(EnergyIndustry)
   years_interpolation <- sub("^y", "", years_interpolation)
   
-  CO2EmissionsITOM <- as.quitte(CO2EmissionsITOM) %>%
+  EnergyIndustry <- as.quitte(EnergyIndustry) %>%
     interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
                                 expand.values = TRUE) %>% as.magpie()
   
-  CO2EmissionsITOM <- CO2EmissionsITOM[,2025:max(years_interpolation),]
-  getItems(CO2EmissionsITOM, 3.1) <- "Emissions|CO2|Energy|Demand|Industry|Iron and Steel"
-  
-  CO2EmissionsITOM <- add_dimension(CO2EmissionsITOM, dim = 3.3, add = "ef", nm = "Iron and Steel")
-  CO2EmissionsITOM <- add_dimension(CO2EmissionsITOM, dim = 3.4, add = "source", nm = "CO2EmissionsITOM")
+  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.3, add = "ef", nm = paste0("Emissions"))
+  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.4, add = "source", nm = paste0("EnergyDemand"))
   
   ############################################## Final ########################
-  x <- mbind(FinalEnergyItom, FinalEnergyForecast, CO2EmissionsITOM)
+  x <- mbind(FinalEnergyForecast, EnergyIndustry)
+  
   x[is.na(x)] <- 0
   
   list(x = x,
