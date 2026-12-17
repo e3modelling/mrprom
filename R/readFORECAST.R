@@ -19,7 +19,7 @@
 #'
 readFORECAST <- function(subtype = "INDUSTRY") {
   
-  Forecast <- readxl::read_excel("FORECAST_industry_iamc.xlsx", sheet = "Sheet1")
+  Forecast <- readxl::read_excel("FORECAST_industry_iamc_v2.xlsx", sheet = "Sheet1")
   FORECAST_EF <- toolGetMapping(name = "OPEN_PROM_FORECAST_EF.csv", type = "sectoral", where = "mrprom")
   FORECAST_SBS <- toolGetMapping(name = "OPEN_PROM_FORECAST_SBS.csv", type = "sectoral", where = "mrprom")
   FORECAST_regions <- toolGetMapping(name = "FORECAST_OPEN_PROM_regions.csv", type = "regional", where = "mrprom")
@@ -125,7 +125,8 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   EF_mapping <- data.frame(
     EF = c(
       "ELC", "HCL", "NGS", "BMSWAS", "H2F",
-      "LGN", "RFO", "OGS", "CRO", "LPG"
+      "LGN", "RFO", "OGS", "CRO", "LPG",
+      "Other"
     ),
     Energy_Form = c(
       "Electricity",
@@ -137,7 +138,8 @@ readFORECAST <- function(subtype = "INDUSTRY") {
       "Residual Fuel Oil",
       "Other Gases",
       "Crude Oil and Feedstocks",
-      "Liquefied Petroleum Gas"
+      "Liquefied Petroleum Gas",
+      "Other"
     )
   )
   
@@ -486,7 +488,9 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   Production_Iron_Steel <- dimSums(Production_Iron_Steel, 3, na.rm = TRUE)
   getItems(Production_Iron_Steel, 3) <- "IS"
   
-  Production_Petrochemicals <- Production[,,"Mt/yr.Production.Chemicals & Petrochemicals.High-Value Chemicals.NA.NA.NA.NA"]
+  Production_Petrochemicals <- Production[,,c("Mt/yr.Production.Chemicals & Petrochemicals.High-Value Chemicals.NA.NA.NA.NA",
+                                              "Mt/yr.Production.Chemicals & Petrochemicals.Ammonia.NA.NA.NA.NA")]
+  
   Production_Petrochemicals <- dimSums(Production_Petrochemicals, 3, na.rm = TRUE)
   getItems(Production_Petrochemicals, 3) <- "CH"
   
