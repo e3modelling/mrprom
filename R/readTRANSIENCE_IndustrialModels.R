@@ -123,7 +123,7 @@ readTRANSIENCE_IndustrialModels <- function() {
     filter(!is.na(OPEN.PROM.regions) & OPEN.PROM.regions != "")
   
   FORECAST_regions <- FORECAST_regions %>%
-    filter(!(`FORECAST.regions` %in% c("NO", "CH")))
+    filter(!(`FORECAST.regions` %in% c("NO", "CH", "CY", "DK", "EE", "IE", "LV", "LT")))
   
   FinalEnergyForecast <- toolAggregate(FinalEnergyForecast[FORECAST_regions[["FORECAST.regions"]],,], dim = 1, rel = FORECAST_regions, from = "FORECAST.regions", to = "OPEN.PROM.regions")
   

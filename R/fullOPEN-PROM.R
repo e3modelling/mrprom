@@ -1381,20 +1381,6 @@ fullOPEN_PROM <- function() {
               col.names = FALSE,
               append = TRUE
   )
-  FinalEnergyForecast <- x[,,"FinalEnergyForecast"]
-  xq <- as.quitte(FinalEnergyForecast) %>%
-    select(c("period", "value", "region", "variable", "ef")) %>%
-    pivot_wider(names_from = "period")
-  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
-  writeLines(fheader, con = paste0("iFinalEnergyForecast.csv"))
-  write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iFinalEnergyForecast.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
-  )
   CO2EmissionsITOM <- x[,,"CO2EmissionsITOM"]
   getItems(CO2EmissionsITOM, 3.3) <- "IS"
   xq <- as.quitte(CO2EmissionsITOM) %>%
@@ -1411,7 +1397,39 @@ fullOPEN_PROM <- function() {
               append = TRUE
   )
   
-  x <- readSource("RatioTRANSIENCE_IndustrialModels")
+  FORECAST_Industry <- readSource("FORECAST", subtype = "INDUSTRY")
+  FORECAST_Industry <- FORECAST_Industry[,,"Mtoe"]
+  xq <- as.quitte(FORECAST_Industry) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iFinalEnergyForecast_Industry.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iFinalEnergyForecast_Industry.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
+  Non_Energy_Use_Industry <- readSource("FORECAST", subtype = "Non-Energy Use")
+  Non_Energy_Use_Industry <- Non_Energy_Use_Industry[,,"Mtoe"]
+  xq <- as.quitte(Non_Energy_Use_Industry) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iFinalEnergyForecast_NEN.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iFinalEnergyForecast_NEN.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
+  x <- readSource("RatioTRANSIENCE_IndustrialModels", , subtype = "INDUSTRY")
   RatioItom2025 <- x[,,"RatioItom2025"]
   xq <- as.quitte(RatioItom2025) %>%
     select(c("period", "value", "region", "variable", "ef")) %>%
@@ -1440,6 +1458,80 @@ fullOPEN_PROM <- function() {
               col.names = FALSE,
               append = TRUE
   )
+  
+  RatioForecastNEN <- readSource("RatioTRANSIENCE_IndustrialModels", , subtype = "Non-Energy Use")
+  xq <- as.quitte(RatioForecastNEN[,,"RatioForecast2025"]) %>%
+    select(c("period", "value", "region", "variable", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iRatioForecastNEN.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iRatioForecastNEN.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
+  Data_Industry <- readSource("FORECAST", subtype = "INDUSTRY")
+  Emissions_EnergyDemand <- Data_Industry[,,"Emissions_EnergyDemand"]
+  xq <- as.quitte(Emissions_EnergyDemand) %>%
+    select(c("period", "value", "region", "variable")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iCO2EmissionsFORECASTEnergyDemand.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iCO2EmissionsFORECASTEnergyDemand.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  Emissions_Industrial_Processes <- Data_Industry[,,"Emissions_Industrial_Processes"]
+  xq <- as.quitte(Emissions_Industrial_Processes) %>%
+    select(c("period", "value", "region", "variable")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iCO2EmissionsFORECAST_Industrial_Processes.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iCO2EmissionsFORECAST_Industrial_Processes.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  Emissions_Carbon_Balance <- Data_Industry[,,"Emissions_Carbon_Balance"]
+  xq <- as.quitte(Emissions_Carbon_Balance) %>%
+    select(c("period", "value", "region", "variable")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iCO2EmissionsFORECAST_Carbon_Balance.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iCO2EmissionsFORECAST_Carbon_Balance.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  Production_Forecast <- Data_Industry[,,"Production_Forecast"]
+  xq <- as.quitte(Production_Forecast) %>%
+    select(c("period", "value", "region", "variable")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iProduction_Forecast.csv"))
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = paste0("iProduction_Forecast.csv"),
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
+  
   
   return(list(
     x = x,
