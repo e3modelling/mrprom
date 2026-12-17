@@ -1,6 +1,6 @@
 #' readFORECAST
 #'
-#' Read FORECAST
+#' Read FORECAST, availabe subtype "INDUSTRY" or "Non-Energy Use"
 #'
 #' @return The read-in data into a magpie object.
 #'
@@ -255,18 +255,286 @@ readFORECAST <- function(subtype = "INDUSTRY") {
     interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
                                 expand.values = TRUE) %>% as.magpie()
   
-  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.3, add = "ef", nm = paste0("Emissions"))
-  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.4, add = "source", nm = paste0("EnergyDemand"))
+  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.3, add = "ef", nm = paste0("Emissions_EnergyDemand"))
+  EnergyIndustry <- add_dimension(EnergyIndustry, dim = 3.4, add = "source", nm = paste0("Emissions_EnergyDemand"))
+  
+  ######################Industrial_Processes Emissions
+  Industrial_Processes <- CO2EmissionsForecast[,,"Industrial Processes"]
+  # Get all variable names
+  vars <- dimnames(Industrial_Processes)[[3]]
+  
+  # Split into levels
+  parts <- strsplit(vars, ".", fixed = TRUE)
+  
+  # Keep only variables where 3.8 is NA
+  keep <- vapply(parts, function(x) {
+    x[4] == "NA" & x[5] == "NA" & x[6] == "NA"
+  }, logical(1))
+  
+  # Filter FinalEnergyForecast
+  Industrial_Processes <- Industrial_Processes[, , keep]
+  
+  Industrial_Processes <- collapseDim(Industrial_Processes, 3.6)
+  Industrial_Processes <- collapseDim(Industrial_Processes, 3.5)
+  Industrial_Processes <- collapseDim(Industrial_Processes, 3.4)
+  
+  Industrial_Processes <- toolAggregate(
+    Industrial_Processes,
+    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+  )
+  
+  Industrial_Processes <- as.quitte(Industrial_Processes) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  Industrial_Processes[["region"]] <- toolCountry2isocode(Industrial_Processes[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  Industrial_Processes <- as.quitte(Industrial_Processes) %>% as.magpie()
+  
+  Industrial_Processes <- collapseDim(Industrial_Processes, 3.2)
+  
+  Industrial_Processes <- as.quitte(Industrial_Processes) %>%
+    select(-variable) %>%
+    rename(
+      variable = ef4
+    ) %>% as.quitte() %>% as.magpie()
+  
+  Industrial_Processes <- add_columns(Industrial_Processes, addnm = setdiff(DSBS[["DSBS"]],getItems(Industrial_Processes,3.1)), dim = 3.1, fill = 0)
+  Industrial_Processes <- add_columns(Industrial_Processes, addnm = setdiff(getItems(IFuelCons2,1),getItems(Industrial_Processes,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(Industrial_Processes)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  Industrial_Processes <- as.quitte(Industrial_Processes) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  Industrial_Processes <- add_dimension(Industrial_Processes, dim = 3.3, add = "ef", nm = paste0("Emissions_Industrial_Processes"))
+  Industrial_Processes <- add_dimension(Industrial_Processes, dim = 3.4, add = "source", nm = paste0("Emissions_Industrial_Processes"))
+  
+  ######################Carbon Balance
+  Carbon_Balance <- CO2EmissionsForecast[,,"Carbon Balance"]
+  # Get all variable names
+  vars <- dimnames(Carbon_Balance)[[3]]
+  
+  # Split into levels
+  parts <- strsplit(vars, ".", fixed = TRUE)
+  
+  # Keep only variables where 3.8 is NA
+  keep <- vapply(parts, function(x) {
+    x[5] == "NA" & x[6] == "NA"
+  }, logical(1))
+  
+  # Filter FinalEnergyForecast
+  Carbon_Balance <- Carbon_Balance[, , keep]
+  
+  Carbon_Balance <- collapseDim(Carbon_Balance, 3.6)
+  Carbon_Balance <- collapseDim(Carbon_Balance, 3.5)
+  Carbon_Balance <- collapseDim(Carbon_Balance, 3.4)
+  
+  Carbon_Balance <- toolAggregate(
+    Carbon_Balance,
+    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+  )
+  
+  Carbon_Balance <- as.quitte(Carbon_Balance) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  Carbon_Balance[["region"]] <- toolCountry2isocode(Carbon_Balance[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  Carbon_Balance <- as.quitte(Carbon_Balance) %>% as.magpie()
+  
+  Carbon_Balance <- collapseDim(Carbon_Balance, 3.2)
+  
+  Carbon_Balance <- as.quitte(Carbon_Balance) %>%
+    select(-variable) %>%
+    rename(
+      variable = ef4
+    ) %>% as.quitte() %>% as.magpie()
+  
+  Carbon_Balance <- add_columns(Carbon_Balance, addnm = setdiff(DSBS[["DSBS"]],getItems(Carbon_Balance,3.1)), dim = 3.1, fill = 0)
+  Carbon_Balance <- add_columns(Carbon_Balance, addnm = setdiff(getItems(IFuelCons2,1),getItems(Carbon_Balance,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(Carbon_Balance)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  Carbon_Balance <- as.quitte(Carbon_Balance) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  Carbon_Balance <- add_dimension(Carbon_Balance, dim = 3.3, add = "ef", nm = paste0("Emissions_Carbon_Balance"))
+  Carbon_Balance <- add_dimension(Carbon_Balance, dim = 3.4, add = "source", nm = paste0("Emissions_Carbon_Balance"))
+  
+  ##############################################Carbon Capture Industrial Processes
+  Carbon_Capture_Industrial_Processes <- Forecast[,,"Carbon Capture"]
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.2)
+  
+  Carbon_Capture_Industrial_Processes <- Carbon_Capture_Industrial_Processes[,,"Industrial Processes"]
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.7)
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.6)
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.5)
+  
+  # Get all variable names
+  vars <- dimnames(Carbon_Capture_Industrial_Processes)[[3]]
+  
+  # Split into levels
+  parts <- strsplit(vars, ".", fixed = TRUE)
+  
+  # Keep only variables where 3.8 is NA
+  keep <- vapply(parts, function(x) {
+    x[4] == "NA"
+  }, logical(1))
+  
+  # Filter FinalEnergyForecast
+  Carbon_Capture_Industrial_Processes <- Carbon_Capture_Industrial_Processes[, , keep]
+  
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.4)
+  
+  Carbon_Capture_Industrial_Processes <- toolAggregate(
+    Carbon_Capture_Industrial_Processes,
+    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+  )
+  
+  Carbon_Capture_Industrial_Processes <- as.quitte(Carbon_Capture_Industrial_Processes) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  Carbon_Capture_Industrial_Processes[["region"]] <- toolCountry2isocode(Carbon_Capture_Industrial_Processes[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  Carbon_Capture_Industrial_Processes <- as.quitte(Carbon_Capture_Industrial_Processes) %>% as.magpie()
+  
+  Carbon_Capture_Industrial_Processes <- collapseDim(Carbon_Capture_Industrial_Processes, 3.2)
+  
+  Carbon_Capture_Industrial_Processes <- as.quitte(Carbon_Capture_Industrial_Processes) %>%
+    select(-variable) %>%
+    rename(
+      variable = ef3
+    ) %>% as.quitte() %>% as.magpie()
+  
+  Carbon_Capture_Industrial_Processes <- add_columns(Carbon_Capture_Industrial_Processes, addnm = setdiff(DSBS[["DSBS"]],getItems(Carbon_Capture_Industrial_Processes,3.1)), dim = 3.1, fill = 0)
+  Carbon_Capture_Industrial_Processes <- add_columns(Carbon_Capture_Industrial_Processes, addnm = setdiff(getItems(IFuelCons2,1),getItems(Carbon_Capture_Industrial_Processes,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(Carbon_Capture_Industrial_Processes)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  Carbon_Capture_Industrial_Processes <- as.quitte(Carbon_Capture_Industrial_Processes) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  Carbon_Capture_Industrial_Processes <- add_dimension(Carbon_Capture_Industrial_Processes, dim = 3.3, add = "ef", nm = paste0("Carbon_Capture_Industrial_Processes"))
+  Carbon_Capture_Industrial_Processes <- add_dimension(Carbon_Capture_Industrial_Processes, dim = 3.4, add = "source", nm = paste0("Carbon_Capture_Industrial_Processes"))
+  
+  ##############################################Carbon Capture Demand
+  Carbon_Capture <- Forecast[,,"Carbon Capture"]
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.3)
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.2)
+  
+  Carbon_Capture <- Carbon_Capture[,,"Demand"]
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.3)
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.2)
+  
+  # Get all variable names
+  vars <- dimnames(Carbon_Capture)[[3]]
+  
+  # Split into levels
+  parts <- strsplit(vars, ".", fixed = TRUE)
+  
+  # Keep only variables where 3.8 is NA
+  keep <- vapply(parts, function(x) {
+    x[3] == "NA" & x[4] == "NA"
+  }, logical(1))
+  
+  # Filter FinalEnergyForecast
+  Carbon_Capture <- Carbon_Capture[, , keep]
+  
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.4)
+  
+  Carbon_Capture <- toolAggregate(
+    Carbon_Capture,
+    dim = 3.2, rel = sectorForecast, from = "Sector", to = "Code"
+  )
+  
+  Carbon_Capture <- as.quitte(Carbon_Capture) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  Carbon_Capture[["region"]] <- toolCountry2isocode(Carbon_Capture[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  Carbon_Capture <- as.quitte(Carbon_Capture) %>% as.magpie()
+  
+  Carbon_Capture <- collapseDim(Carbon_Capture, 3.3)
+  
+  Carbon_Capture <- as.quitte(Carbon_Capture) %>%
+    select(-variable) %>%
+    rename(
+      variable = ef5
+    ) %>% as.quitte() %>% as.magpie()
+  
+  Carbon_Capture <- add_columns(Carbon_Capture, addnm = setdiff(DSBS[["DSBS"]],getItems(Carbon_Capture,3.1)), dim = 3.1, fill = 0)
+  Carbon_Capture <- add_columns(Carbon_Capture, addnm = setdiff(getItems(IFuelCons2,1),getItems(Carbon_Capture,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(Carbon_Capture)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  Carbon_Capture <- as.quitte(Carbon_Capture) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  Carbon_Capture <- add_dimension(Carbon_Capture, dim = 3.3, add = "ef", nm = paste0("Carbon_Capture_Demand"))
+  Carbon_Capture <- add_dimension(Carbon_Capture, dim = 3.4, add = "source", nm = paste0("Carbon_Capture_Demand"))
+  
+  ##############################################Production
+  Production <- Forecast[,,"Production"]
+  Production_Iron_Steel <- Production[,,"Iron and Steel"]
+  Production_Iron_Steel <- dimSums(Production_Iron_Steel, 3, na.rm = TRUE)
+  getItems(Production_Iron_Steel, 3) <- "IS"
+  
+  Production_Petrochemicals <- Production[,,"Mt/yr.Production.Chemicals & Petrochemicals.High-Value Chemicals.NA.NA.NA.NA"]
+  Production_Petrochemicals <- dimSums(Production_Petrochemicals, 3, na.rm = TRUE)
+  getItems(Production_Petrochemicals, 3) <- "CH"
+  
+  Production_Non_Metallic_Minerals <- Production[,,"Non Metallic Minerals"]
+  Production_Non_Metallic_Minerals <- dimSums(Production_Non_Metallic_Minerals, 3, na.rm = TRUE)
+  getItems(Production_Non_Metallic_Minerals, 3) <- "BM"
+  
+  Production_Paper_Pulp <- Production[,,"Paper and Pulp"]
+  Production_Paper_Pulp <- dimSums(Production_Paper_Pulp, 3, na.rm = TRUE)
+  getItems(Production_Paper_Pulp, 3) <- "PP"
+  
+  Production_Forecast <- mbind(Production_Iron_Steel, Production_Petrochemicals, Production_Non_Metallic_Minerals, Production_Paper_Pulp)
+  
+  Production_Forecast <- as.quitte(Production_Forecast) %>% as.magpie()
+  
+  Production_Forecast <- as.quitte(Production_Forecast) %>%
+    filter(!(region %in% c("NO", "CH")))
+  
+  Production_Forecast[["region"]] <- toolCountry2isocode(Production_Forecast[["region"]],, mapping = c("Japan" = "JPN"))
+  
+  Production_Forecast <- as.quitte(Production_Forecast) %>% as.magpie()
+  
+  Production_Forecast <- add_columns(Production_Forecast, addnm = setdiff(DSBS[["DSBS"]],getItems(Production_Forecast,3.1)), dim = 3.1, fill = 0)
+  Production_Forecast <- add_columns(Production_Forecast, addnm = setdiff(getItems(IFuelCons2,1),getItems(Production_Forecast,1)), dim = 1, fill = 0)
+  
+  years_interpolation <- getYears(Production_Forecast)
+  years_interpolation <- sub("^y", "", years_interpolation)
+  
+  Production_Forecast <- add_dimension(Production_Forecast, dim = 3.3, add = "unit", nm = paste0("Mt/yr"))
+  
+  Production_Forecast <- as.quitte(Production_Forecast) %>%
+    interpolate_missing_periods(period = max(years_interpolation) : min(years_interpolation),
+                                expand.values = TRUE) %>% as.magpie()
+  
+  Production_Forecast <- add_dimension(Production_Forecast, dim = 3.3, add = "ef", nm = paste0("Production_Forecast"))
+  Production_Forecast <- add_dimension(Production_Forecast, dim = 3.4, add = "source", nm = paste0("Production_Forecast"))
   
   ############################################## Final ########################
-  x <- mbind(FinalEnergyForecast, EnergyIndustry)
+  x <- mbind(FinalEnergyForecast, EnergyIndustry, Industrial_Processes,
+             Carbon_Balance, Carbon_Capture, Carbon_Capture_Industrial_Processes,
+             Production_Forecast)
   
   x[is.na(x)] <- 0
   
   list(x = x,
        weight = NULL,
-       description = c(category = "FinalEnergyItom, FinalEnergyForecast",
-                       type = "FinalEnergy",
+       description = c(category = "Forecast, Final Energy, Emissions, Carbom Forecast",
+                       type = "Forecast",
                        filename = "SteelFinalEnergy.xlsx",
                        `Indicative size (MB)` = 0.58,
                        dimensions = "4D",
