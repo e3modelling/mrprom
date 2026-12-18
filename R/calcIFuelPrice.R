@@ -187,8 +187,10 @@ calcIFuelPrice <- function() {
   
   MultByShare[, , bgas] <- MultByShare[, , ngs] *
     SharesFuelPrices[, , "PC.shareBGAS"]
-
-    x <- MultByShare
+  
+  x <- MultByShare
+  
+  x <- x[,,c("PCH", "NEN"), invert = T]
   
   list(
     x = x,
