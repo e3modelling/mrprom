@@ -1403,11 +1403,11 @@ fullOPEN_PROM <- function() {
     select(c("period", "value", "region", "variable", "ef")) %>%
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
-  writeLines(fheader, con = paste0("iFinalEnergyForecast_Industry.csv"))
+  writeLines(fheader, con = paste0("iFinalEnergyForecast.csv"))
   write.table(xq,
               quote = FALSE,
               row.names = FALSE,
-              file = paste0("iFinalEnergyForecast_Industry.csv"),
+              file = paste0("iFinalEnergyForecast.csv"),
               sep = ",",
               col.names = FALSE,
               append = TRUE
@@ -1419,11 +1419,11 @@ fullOPEN_PROM <- function() {
     select(c("period", "value", "region", "variable", "ef")) %>%
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
-  writeLines(fheader, con = paste0("iFinalEnergyForecast_NEN.csv"))
+  writeLines(fheader, con = paste0("iFinalEnergyForecastNEN.csv"))
   write.table(xq,
               quote = FALSE,
               row.names = FALSE,
-              file = paste0("iFinalEnergyForecast_NEN.csv"),
+              file = paste0("iFinalEnergyForecastNEN.csv"),
               sep = ",",
               col.names = FALSE,
               append = TRUE
@@ -1494,11 +1494,11 @@ fullOPEN_PROM <- function() {
     select(c("period", "value", "region", "variable")) %>%
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
-  writeLines(fheader, con = paste0("iCO2EmissionsFORECAST_Industrial_Processes.csv"))
+  writeLines(fheader, con = paste0("iCO2EmissionsFORECASTIndustrialProcesses.csv"))
   write.table(xq,
               quote = FALSE,
               row.names = FALSE,
-              file = paste0("iCO2EmissionsFORECAST_Industrial_Processes.csv"),
+              file = paste0("iCO2EmissionsFORECASTIndustrialProcesses.csv"),
               sep = ",",
               col.names = FALSE,
               append = TRUE
