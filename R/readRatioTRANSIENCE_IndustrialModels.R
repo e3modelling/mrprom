@@ -20,7 +20,7 @@
 #'
 readRatioTRANSIENCE_IndustrialModels <- function(subtype = "INDUSTRY") {
   
-  x <- readSource("TRANSIENCE_IndustrialModels")
+  x <- readSource("ITOM")
   
   x <- x[,,"Iron and Steel", invert = TRUE]
   

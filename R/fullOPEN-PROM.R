@@ -1366,7 +1366,7 @@ fullOPEN_PROM <- function() {
               append = TRUE
   )
   
-  x <- readSource("TRANSIENCE_IndustrialModels")
+  x <- readSource("ITOM")
   FinalEnergyItom <- x[,,"FinalEnergyItom"]
   xq <- as.quitte(FinalEnergyItom) %>%
     select(c("period", "value", "region", "variable", "ef")) %>%

@@ -1,6 +1,6 @@
-#' readTRANSIENCE_IndustrialModels
+#' readITOM
 #'
-#' Read TRANSIENCE_IndustrialModels
+#' Read ITOM
 #'
 #' @return The read-in data into a magpie object.
 #'
@@ -8,7 +8,7 @@
 #'
 #' @examples
 #' \dontrun{
-#' a <- readSource("TRANSIENCE_IndustrialModels")
+#' a <- readSource("ITOM")
 #' }
 #'
 #' @importFrom utils read.csv
@@ -17,7 +17,7 @@
 #' @importFrom quitte as.quitte interpolate_missing_periods
 #' @importFrom readxl read_excel
 #'
-readTRANSIENCE_IndustrialModels <- function() {
+readITOM <- function() {
   
   FinalEnergyItom <- readxl::read_excel("SteelFinalEnergy.xlsx", sheet = "FinalEnergyITOM")
   

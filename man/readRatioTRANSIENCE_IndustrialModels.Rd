@@ -4,7 +4,7 @@
 \alias{readRatioTRANSIENCE_IndustrialModels}
 \title{readRatioTRANSIENCE_IndustrialModels Ratio!!!!!!!!!!!!!!!}
 \usage{
-readRatioTRANSIENCE_IndustrialModels()
+readRatioTRANSIENCE_IndustrialModels(subtype = "INDUSTRY")
 }
 \value{
 The read-in data into a magpie object.
