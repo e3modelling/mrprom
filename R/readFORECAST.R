@@ -20,8 +20,8 @@
 readFORECAST <- function(subtype = "INDUSTRY") {
   
   Forecast <- readxl::read_excel("FORECAST_industry_iamc_v2.xlsx", sheet = "Sheet1")
-  FORECAST_EF <- toolGetMapping(name = "OPEN_PROM_FORECAST_EF.csv", type = "sectoral", where = "mrprom")
-  FORECAST_SBS <- toolGetMapping(name = "OPEN_PROM_FORECAST_SBS.csv", type = "sectoral", where = "mrprom")
+  EF_mapping <- toolGetMapping(name = "OPEN_PROM_FORECAST_EF.csv", type = "sectoral", where = "mrprom")
+  sectorForecast <- toolGetMapping(name = "OPEN_PROM_FORECAST_SBS.csv", type = "sectoral", where = "mrprom")
   FORECAST_regions <- toolGetMapping(name = "FORECAST_OPEN_PROM_regions.csv", type = "regional", where = "mrprom")
   
   #----------------------------Forecast---------------------------------------
@@ -104,48 +104,31 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   FinalEnergyForecast <- collapseDim(FinalEnergyForecast, 3.6)
   FinalEnergyForecast <- collapseDim(FinalEnergyForecast, 3.2)
   
-  # Keep variables with at least one non-zero value
-  keep <- apply(FinalEnergyForecast != 0 & !is.na(FinalEnergyForecast),
-                3, any)
+  # # Keep variables with at least one non-zero value
+  # keep <- apply(FinalEnergyForecast != 0 & !is.na(FinalEnergyForecast),
+  #               3, any)
+  # 
+  # # Filter MAGPIE object
+  # FinalEnergyForecast <- FinalEnergyForecast[, , keep]
   
-  # Filter MAGPIE object
-  FinalEnergyForecast <- FinalEnergyForecast[, , keep]
-  
-  
-  sectorForecast <- data.frame(
-    Code = c("IS", "BM", "PP", "CH"),
-    Sector = getItems(FinalEnergyForecast, 3.3)
-  )
-  
-  FinalEnergyForecast <- toolAggregate(
-    FinalEnergyForecast,
-    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
-  )
-  
-  EF_mapping <- data.frame(
-    EF = c(
-      "ELC", "HCL", "NGS", "BMSWAS", "H2F",
-      "LGN", "RFO", "OGS", "CRO", "LPG",
-      "Other"
-    ),
-    Energy_Form = c(
-      "Electricity",
-      "Hard Coal, Coke and Other Solids",
-      "Natural Gas",
-      "Biomass and Waste",
-      "Hydrogen",
-      "Lignite",
-      "Residual Fuel Oil",
-      "Other Gases",
-      "Crude Oil and Feedstocks",
-      "Liquefied Petroleum Gas",
-      "Other"
-    )
-  )
+  sectorForecast <- sectorForecast[
+    sectorForecast[["FORECAST.sites"]] != "" &
+      !is.na(sectorForecast[["FORECAST.sites"]]),
+  ]
   
   FinalEnergyForecast <- toolAggregate(
     FinalEnergyForecast,
-    dim = 3.4, rel = EF_mapping, from = "Energy_Form", to = "EF"
+    dim = 3.3, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
+  )
+  
+  EF_mapping <- EF_mapping[
+    EF_mapping[["FORECAST.Energy.Form"]] != "" &
+      !is.na(EF_mapping[["FORECAST.Energy.Form"]]),
+  ]
+  
+  FinalEnergyForecast <- toolAggregate(
+    FinalEnergyForecast,
+    dim = 3.4, rel = EF_mapping, from = "FORECAST.Energy.Form", to = "OPEN.PROM"
   )
   
   EJ_to_Mtoe <- 1000 / 41.868
@@ -229,7 +212,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   EnergyIndustry <- toolAggregate(
     EnergyIndustry,
-    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+    dim = 3.3, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
   )
   
   EnergyIndustry <- as.quitte(EnergyIndustry) %>%
@@ -282,7 +265,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   Industrial_Processes <- toolAggregate(
     Industrial_Processes,
-    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+    dim = 3.3, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
   )
   
   Industrial_Processes <- as.quitte(Industrial_Processes) %>%
@@ -335,7 +318,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   Carbon_Balance <- toolAggregate(
     Carbon_Balance,
-    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+    dim = 3.3, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
   )
   
   Carbon_Balance <- as.quitte(Carbon_Balance) %>%
@@ -393,7 +376,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   Carbon_Capture_Industrial_Processes <- toolAggregate(
     Carbon_Capture_Industrial_Processes,
-    dim = 3.3, rel = sectorForecast, from = "Sector", to = "Code"
+    dim = 3.3, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
   )
   
   Carbon_Capture_Industrial_Processes <- as.quitte(Carbon_Capture_Industrial_Processes) %>%
@@ -451,7 +434,7 @@ readFORECAST <- function(subtype = "INDUSTRY") {
   
   Carbon_Capture <- toolAggregate(
     Carbon_Capture,
-    dim = 3.2, rel = sectorForecast, from = "Sector", to = "Code"
+    dim = 3.2, rel = sectorForecast, from = "FORECAST.sites", to = "OPEN.PROM"
   )
   
   Carbon_Capture <- as.quitte(Carbon_Capture) %>%
