@@ -193,6 +193,8 @@ calcIFuelPrice <- function() {
   
   x <- MultByShare
   
+  x <- x[,,c("PCH", "NEN"), invert = T]
+  
   list(
     x = x,
     weight = NULL,

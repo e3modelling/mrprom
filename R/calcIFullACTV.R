@@ -78,6 +78,8 @@ calcIFullACTV <- function() {
   
   map <- filter(map, map[["PROM.Code"]] != "")
   
+  map <- filter(map, !(map[["PROM.Code"]] %in% c("NEN", "PCH")))
+  
   ProductionVal <- as.quitte(ProductionValue[, , unique(map[["GEME3.Name"]])]) %>%
     interpolate_missing_periods(period = seq(2010, 2100, 1), expand.values = TRUE) %>%
     as.magpie() %>%

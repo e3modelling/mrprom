@@ -88,7 +88,7 @@ fullOPEN_PROM <- function() {
     col.names = FALSE,
     append = TRUE
   )
-  
+
   x <- calcOutput("IACTV_OP_GEM", aggregate = TRUE)
   transport <- x[, , setdiff(getItems(x, 3.2), "(Missing)")]
   x <- x[, , "(Missing)"] # to-do, fill the units
@@ -101,7 +101,7 @@ fullOPEN_PROM <- function() {
       diff_ratio = value / if_else(prev_value == 0, 1, prev_value)
     ) %>%
     ungroup()
-  
+
   growth <- select(growth, c("region", "variable", "unit", "period", "diff_ratio"))
   names(growth) <- sub("diff_ratio", "value", names(growth))
   # average (2018–2030) if the period is before 2018
@@ -123,12 +123,12 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iActvOPGEM.csvr")
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = "iActvOPGEM.csvr",
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iActvOPGEM.csvr",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   x <- calcOutput("POP", aggregate = TRUE)
@@ -190,7 +190,7 @@ fullOPEN_PROM <- function() {
     col.names = FALSE,
     append = TRUE
   )
-  
+
   x <- calcOutput(type = "IFuelCons2", aggregate = TRUE)
   xq <- as.quitte(x) %>%
     select(c("period", "value", "region", "dsbs", "ef")) %>%
@@ -601,17 +601,50 @@ fullOPEN_PROM <- function() {
     append = TRUE
   )
 
+  x <- calcOutput(type = "OwnEnergyTransf", aggregate = TRUE)
+  xq <- as.quitte(x) %>%
+    select(c("region", "flow", "variable", "period", "value")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = "IDataOwnEnergyTransf.csv")
+  write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = "IDataOwnEnergyTransf.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
   for (z in c("Inp", "Out")) {
     x <- calcOutput(type = "ITransfProcess", flow = z, aggregate = TRUE)
+    y <- calcOutput(type = "IFULLTransfProcess", flow = z, aggregate = TRUE)
+
     xq <- as.quitte(x) %>%
       select(c("region", "period", "sector", "variable", "value")) %>%
       pivot_wider(names_from = "period")
+
+    yq <- as.quitte(y) %>%
+      select(c("region", "period", "flow", "variable", "value")) %>%
+      pivot_wider(names_from = "period")
+
     fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
     writeLines(fheader, con = paste0("i", z, "TransfProcess.csv"))
     write.table(xq,
       quote = FALSE,
       row.names = FALSE,
       file = paste0("i", z, "TransfProcess.csv"),
+      sep = ",",
+      col.names = FALSE,
+      append = TRUE
+    )
+
+    fheader <- paste("dummy,dummy,dummy", paste(colnames(yq)[4:length(colnames(yq))], collapse = ","), sep = ",")
+    writeLines(fheader, con = paste0("i", z, "FullTransfProcess.csv"))
+    write.table(yq,
+      quote = FALSE,
+      row.names = FALSE,
+      file = paste0("i", z, "FullTransfProcess.csv"),
       sep = ",",
       col.names = FALSE,
       append = TRUE
@@ -748,9 +781,9 @@ fullOPEN_PROM <- function() {
 
   xq <- calcOutput(type = "IDataCalibUsefulEnergy", aggregate = TRUE) %>%
     as.quitte() %>%
-    select(c("region", "dsbs", "period", "value")) %>%
+    select(c("region", "inddom", "period", "value")) %>%
     pivot_wider(names_from = "period")
-  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iCalibUsefulEnergy.csv")
   write.table(xq,
     quote = FALSE,
@@ -989,8 +1022,8 @@ fullOPEN_PROM <- function() {
     col.names = FALSE,
     append = TRUE
   )
-  
-  
+
+
   x <- calcOutput("IFuelConsICT", aggregate = TRUE)
   suppressWarnings({
     x <- as.quitte(x) %>% select(c("region", "variable", "scenario", "value", "period"))
@@ -999,12 +1032,12 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iFuelConsICT.csv")
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = "iFuelConsICT.csv",
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iFuelConsICT.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   # Common AFOLU history used by both land-use emulators. Historical values are
@@ -1015,9 +1048,11 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period", values_from = "value")
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iAfoluLandCO2Hist.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iAfoluLandCO2Hist.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iAfoluLandCO2Hist.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   xq <- calcOutput("AfoluAgriEmisHist", aggregate = FALSE) %>%
     as.quitte() %>%
@@ -1025,9 +1060,11 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period", values_from = "value")
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iAfoluAgriEmisHist.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iAfoluAgriEmisHist.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iAfoluAgriEmisHist.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   # Land-use emulator inputs: GLOBIOM
 
@@ -1039,9 +1076,11 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasSupplyCoef_globiom.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasSupplyCoef_globiom.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasSupplyCoef_globiom.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   # BMSWAS land CO2 emission curve coefficients (Em = ea + eb*Q).
   # 4 key cols: GLOBIOMSCEN, region, EMTYPE, GLOBIOMEMISCOEF -> i08LandCO2CoefGlobiom
@@ -1051,9 +1090,11 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy,dummy", paste(colnames(xq)[5:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasLandEmisCoef_globiom.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasLandEmisCoef_globiom.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasLandEmisCoef_globiom.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   # BMSWAS AFOLU agriculture CH4/N2O (Q-independent, direct values).
   # 3 key cols: GLOBIOMSCEN, region, EMTYPE -> i08AgriEmisGlobiom
@@ -1063,10 +1104,12 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period")
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasAgriEmis_globiom.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasAgriEmis_globiom.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
-  
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasAgriEmis_globiom.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
+
   x <- calcOutput(type = "IDataCaloriesIntake", aggregate = TRUE)
   xq <- as.quitte(x) %>%
     select(c("region", "item", "period", "value")) %>%
@@ -1074,14 +1117,14 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iCaloriesIntake.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iCaloriesIntake.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iCaloriesIntake.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
-  
+
   x <- calcOutput(type = "IDataAgricultureService", aggregate = TRUE)
   xq <- as.quitte(x) %>%
     select(c("region", "variable", "period", "value")) %>%
@@ -1089,14 +1132,14 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iDataAgricultureService.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iDataAgricultureService.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iDataAgricultureService.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
-  
+
   x <- calcOutput(type = "IDataAgricultureEff", aggregate = TRUE)
   xq <- as.quitte(x) %>%
     select(c("region", "period", "variable", "agritech", "value")) %>%
@@ -1104,12 +1147,68 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("IDataAgricultureEff.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iDataAgricultureEff.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iDataAgricultureEff.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  prod <- calcOutput("iProductionIS", aggregate = TRUE)
+  xq <- as.quitte(prod) %>%
+    select("region", "period", "dsbs", "ind_servs", "inditech", "value") %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy,dummy", paste(colnames(xq)[5:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = "iProductionIS.csv")
+  write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iProductionIS.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  fuel <- calcOutput(type = "IDataFuelConsPerService", aggregate = TRUE)
+  x <- fuel / prod
+
+  global_x <- dimSums(fuel["IND", invert = T], dim = 1, na.rm = T) / dimSums(prod["IND", invert = T], dim = 1, na.rm = T)
+  global_x[is.na(global_x)] <- 0
+
+  for (reg in getRegions(x)) {
+    tmp <- x[reg, , ]
+    tmp[is.na(tmp)] <- global_x[1, , ][is.na(tmp)]
+    x[reg, , ] <- tmp
+  }
+
+  xq <- as.quitte(x) %>%
+    select(c("region", "period", "dsbs", "ind_servs", "inditech", "ef", "value")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy,dummy,dummy", paste(colnames(xq)[6:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iDataIndustrySFC.csv"))
+  write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iDataIndustrySFC.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  fuel <- dimSums(fuel, dim = 3.4)
+  xq <- as.quitte(fuel) %>%
+    select(c("region", "period", "dsbs", "ind_servs", "ef", "value")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy,dummy", paste(colnames(xq)[5:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("IDataFuelConsPerService.csv"))
+  write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("IDataFuelConsPerService.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   x <- calcOutput(type = "IDataAgricultureTFC", aggregate = TRUE)
@@ -1119,12 +1218,12 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iDataAgricultureTFC.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iDataAgricultureTFC.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iDataAgricultureTFC.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   x <- calcOutput(type = "IDataIntensityFertiliser", aggregate = TRUE)
@@ -1134,12 +1233,12 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = paste0("iDataIntensityFertiliser.csv"))
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = paste0("iDataIntensityFertiliser.csv"),
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iDataIntensityFertiliser.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
 
   # Land-use emulator inputs: MAgPIE
@@ -1151,23 +1250,28 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period", values_from = "value")
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasBioPriceH12_magpie.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasBioPriceH12_magpie.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasBioPriceH12_magpie.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   # MAgPIE OP39 land-use-change CO2 response, excluding indirect land CO2
   # and fire emissions, -> i08LandCO2CoefMagpie.
   xq <- calcOutput(
-    "BmswasLandEmisCoefMAgPIE", form = "linear", aggregate = FALSE
+    "BmswasLandEmisCoefMAgPIE",
+    form = "linear", aggregate = FALSE
   ) %>%
     as.quitte() %>%
     select(c("ghgscen", "region", "emtype", "ecoef", "period", "value")) %>%
     pivot_wider(names_from = "period", values_from = "value")
   fheader <- paste("dummy,dummy,dummy,dummy", paste(colnames(xq)[5:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasLandEmisCoef_magpie.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasLandEmisCoef_magpie.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasLandEmisCoef_magpie.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
 
   # MAgPIE OP39 agriculture CH4/N2O responses -> i08AgriEmisCoefMagpie.
   xq <- calcOutput("BmswasAgriEmisCoefMAgPIE", aggregate = FALSE) %>%
@@ -1176,10 +1280,12 @@ fullOPEN_PROM <- function() {
     pivot_wider(names_from = "period", values_from = "value")
   fheader <- paste("dummy,dummy,dummy,dummy", paste(colnames(xq)[5:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iBmswasAgriEmisCoef_magpie.csv")
-  write.table(xq, quote = FALSE, row.names = FALSE,
-              file = "iBmswasAgriEmisCoef_magpie.csv", sep = ",",
-              col.names = FALSE, append = TRUE)
-  
+  write.table(xq,
+    quote = FALSE, row.names = FALSE,
+    file = "iBmswasAgriEmisCoef_magpie.csv", sep = ",",
+    col.names = FALSE, append = TRUE
+  )
+
   xq <- calcOutput(type = "PrimaryEnergyPrice", aggregate = TRUE) %>%
     as.quitte() %>%
     select(c("period", "region", "fuel", "value")) %>%
@@ -1187,25 +1293,74 @@ fullOPEN_PROM <- function() {
   fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iPrimaryEnergyPrice.csv")
   write.table(xq,
-              quote = FALSE,
-              row.names = FALSE,
-              file = "iPrimaryEnergyPrice.csv",
-              sep = ",",
-              col.names = FALSE,
-              append = TRUE
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iPrimaryEnergyPrice.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
   )
-  
+
   x <- calcOutput("IDataAgriculturePrice", aggregate = TRUE)
   xq <- as.quitte(x) %>%
-  select("region","period", "ef", "fuel", "value")
+    select("region", "period", "ef", "fuel", "value")
   xq <- xq[!is.na(xq[["value"]]), ] %>%
     pivot_wider(names_from = "period") # nolint
   fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
   writeLines(fheader, con = "iDataAgriculturePrice.csv")
   write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iDataAgriculturePrice.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  x <- calcOutput("IndustryCosts", aggregate = FALSE)
+  xq <- as.quitte(x) %>%
+    select(c("technology", "variable", "period", "value")) %>%
+    pivot_wider(
+      names_from = "period",
+      values_from = "value"
+    )
+  fheader <- paste("dummy,dummy", paste(colnames(xq)[3:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = "iIndustryCosts.csv")
+  write.table(
+    xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = "iIndustryCosts.csv",
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  x <- calcOutput(type = "IFuelConsNEN", aggregate = TRUE)
+  xq <- as.quitte(x) %>%
+    select(c("period", "value", "region", "dsbs", "ef")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iFuelConsNEN.csv"))
+  write.table(xq,
+    quote = FALSE,
+    row.names = FALSE,
+    file = paste0("iFuelConsNEN.csv"),
+    sep = ",",
+    col.names = FALSE,
+    append = TRUE
+  )
+
+  x <- calcOutput(type = "MaterialsTrade", aggregate = TRUE)
+  xq <- as.quitte(x) %>%
+    select(c("period", "value", "region", "variable", "type")) %>%
+    pivot_wider(names_from = "period")
+  fheader <- paste("dummy,dummy,dummy", paste(colnames(xq)[4:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = paste0("iMaterialsTrade.csv"))
+  write.table(xq,
               quote = FALSE,
               row.names = FALSE,
-              file = "iDataAgriculturePrice.csv",
+              file = paste0("iMaterialsTrade.csv"),
               sep = ",",
               col.names = FALSE,
               append = TRUE

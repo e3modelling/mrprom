@@ -69,29 +69,24 @@ calcIFuelCons2 <- function(subtype = "ALL") {
     separate_rows(IEA, sep = ",") %>%
     rename(product = IEA, variable = OPEN.PROM)
 
-  # ------------------ Own Energy Use of Blast furnaces and Coke Ovens ------
-  ownUseIS <- readSource("IEA2025", subset = c("EBLASTFUR", "ECOKEOVS")) %>%
-    as.quitte() %>%
-    filter(!is.na(value), value != 0, unit == "KTOE") %>%
-    mutate(unit = "Mtoe", value = -value / 1000, flow = "IRONSTL") %>%
-    select(region, period, product, flow, value)
   # ---------------------------------------------------------------------
   dataFuelCons <- readSource("IEA2025", subset = unique(sbsIEAtoPROM$flow)) %>%
     as.quitte() %>%
     filter(value != 0, unit == "KTOE") %>%
-    mutate(unit = "Mtoe", value = value / 1000) %>%
+    mutate(
+      unit = "Mtoe",
+      value = value / 1000,
+      # value = ifelse(value < 0, -value, value)
+    ) %>%
     select(-variable) %>%
-    # ------------------------- Merge BF and Coke Ovens -----------------
-    left_join(ownUseIS, by = c("region", "period", "product", "flow")) %>%
-    mutate(value = ifelse(is.na(value.y), value.x, value.x + value.y)) %>%
-    select(-c("value.x", "value.y")) %>%
     # map IEA products to OPEN-PROM EFs
     inner_join(fuelMap, by = "product") %>%
     # map IEA flows to OPEN-PROM subsectors
     inner_join(sbsIEAtoPROM, by = "flow", relationship = "many-to-many")
 
-  dataFuelCons <- processNetotNenpch(dataFuelCons, fuelMap) %>%
-    # Aggregate to OPEN-PROM's EFs & SBS
+  # dataFuelCons <- processNetotNenpch(dataFuelCons, fuelMap) %>%
+  #  # Aggregate to OPEN-PROM's EFs & SBS
+    dataFuelCons <- dataFuelCons %>% 
     group_by(region, period, OPEN.PROM, variable) %>%
     summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
 
@@ -117,7 +112,7 @@ calcIFuelCons2 <- function(subtype = "ALL") {
     mutate(value = ifelse(is.na(value.y), value.x, value.x - value.y)) %>%
     select(region, period, DSBS, EF, value)
   #------------------------------------------------------------------------
-  if (subtype %in% c("INDSE", "DOMSE", "NENSE", "TRANSE")) {
+  if (subtype %in% c("INDSE", "DOMSE", "TRANSE")) {
     subtype <- toolGetMapping(paste0(subtype, ".csv"),
       type = "blabla_export",
       where = "mrprom"
@@ -130,11 +125,7 @@ calcIFuelCons2 <- function(subtype = "ALL") {
     as.magpie()
 
   fuelCons[is.na(fuelCons)] <- 0
-  suppressMessages(
-    suppressWarnings(
-      fuelCons <- toolCountryFill(fuelCons, fill = 0)
-    )
-  )
+  fuelCons <- toolCountryFill(fuelCons, fill = 0)
 
   list(
     x = fuelCons,
@@ -159,6 +150,7 @@ disaggregateTechs <- function(dataFuelCons, fStartHorizon, fuelMap) {
     select(-c("value.x", "value.y")) %>%
     rename(DSBS = OPEN.PROM, EF = variable)
 }
+
 
 processNetotNenpch <- function(dataFuelCons, fuelMap) {
   # filter IEA with "NEN", "PCH"
@@ -227,7 +219,7 @@ disaggregateTransportModes <- function(products, fStartHorizon) {
     time_format = "raw",
     select_time = "Y",
     stringsAsFactors = FALSE
-  )  %>%
+  ) %>%
     mutate(time = as.integer(as.character(time))) %>%
     filter(
       unit == "Terajoule",
@@ -237,11 +229,11 @@ disaggregateTransportModes <- function(products, fStartHorizon) {
     mutate(
       tra_mode = recode(tra_mode, "Passenger" = "P", "Freight" = "G"),
       nrg_bal = recode(nrg_bal,
-                       "Final consumption - transport sector - domestic aviation - energy use" = "A",
-                       "Final consumption - transport sector - domestic navigation - maritime - energy use" = "N",
-                       "Final consumption - transport sector - road - cars and vans - energy use" = "C",
-                       "Final consumption - transport sector - rail - conventional - energy use" = "T",
-                       "Final consumption - transport sector - road - public - energy use" = "B"
+        "Final consumption - transport sector - domestic aviation - energy use" = "A",
+        "Final consumption - transport sector - domestic navigation - maritime - energy use" = "N",
+        "Final consumption - transport sector - road - cars and vans - energy use" = "C",
+        "Final consumption - transport sector - rail - conventional - energy use" = "T",
+        "Final consumption - transport sector - road - public - energy use" = "B"
       )
     ) %>%
     # Keep only relevant rows

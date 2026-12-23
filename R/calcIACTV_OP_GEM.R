@@ -64,6 +64,8 @@ calcIACTV_OP_GEM <- function() {
   
   map <- filter(map, map[["OPEN.PROM"]] != "")
   
+  map <- filter(map, !(map[["OPEN.PROM"]] %in% c("NEN", "PCH")))
+  
   ProductionVal <- as.quitte(ProductionValue[, , unique(map[["Description_GEM"]])]) %>%
     interpolate_missing_periods(period = seq(2010, 2100, 1), expand.values = TRUE) %>%
     as.magpie() %>%

@@ -195,6 +195,20 @@ fullTARGETS <- function() {
     append = TRUE
   )
 
+  x <- calcOutput(type = "TIronAndSteel", aggregate = TRUE)
+  x <- as.quitte(x) %>%
+    select(c("region", "period", "value"))
+  xq <- x %>% pivot_wider(names_from = "period", values_from = "value")
+  fheader <- paste("dummy", paste(colnames(xq)[2:length(colnames(xq))], collapse = ","), sep = ",")
+  writeLines(fheader, con = "tIronAndSteel.csv")
+  write.table(xq,
+              quote = FALSE,
+              row.names = FALSE,
+              file = "tIronAndSteel.csv",
+              sep = ",",
+              col.names = FALSE,
+              append = TRUE
+  )
   # =================== NDC-LTT Targets ====================================
   # Write the cap and coverage tables as a pair.
   results <- list(
